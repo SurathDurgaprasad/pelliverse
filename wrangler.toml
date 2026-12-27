@@ -1,0 +1,22 @@
+# Cloudflare Worker for PelliVerse. Deployed from GitHub by Cloudflare's Git integration.
+name = "pelliverse"
+main = "worker/src/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
+# The Worker answers these paths; everything else is a static file.
+run_worker_first = ["/api/*", "/i/*", "/c/*"]
+
+[[r2_buckets]]
+binding = "PAGES"
+bucket_name = "pelliverse-pages"
+
+[vars]
+SITE_URL = "https://pelliverse.in"   # change to the real domain
+SUPABASE_URL = ""                    # https://<project>.supabase.co
+RAZORPAY_KEY_ID = ""                 # rzp_test_... first, rzp_live_... after KYC
+
+# Secrets, set in the Cloudflare dashboard (Worker > Settings > Variables and secrets), never in this file:
+#   SUPABASE_SERVICE_KEY, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, ADMIN_TOKEN, LINK_SECRET
