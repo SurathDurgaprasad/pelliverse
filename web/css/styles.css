@@ -1,0 +1,173 @@
+/* pelliverse: a shubhalekha with turmeric-dabbed corners and a mango-leaf thoranam. */
+:root {
+  --pasupu: #f3d77a;      /* turmeric page */
+  --pasupu-deep: #e2a614; /* turmeric dab */
+  --card: #fff8e1;
+  --kumkum: #a3122a;
+  --leaf: #2e5b36;
+  --ink: #3b0d14;
+  --ink-soft: #6b3a40;
+  --display: "Ramaraja", "Noto Serif Telugu", Georgia, serif;
+  --body: "Anek Telugu", "Noto Sans Telugu", system-ui, sans-serif;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: 1.6rem;
+  --step-3: 2.3rem;
+  --step-4: clamp(2.8rem, 9vw, 5.2rem);
+}
+
+* { box-sizing: border-box; }
+html { background: var(--pasupu); color: var(--ink); }
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  /* faint palm-leaf grain */
+  background-image: repeating-linear-gradient(90deg, rgba(59, 13, 20, 0.025) 0 1px, transparent 1px 7px);
+}
+:lang(te) body, body:lang(te) { line-height: 1.75; }
+
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--card); padding: 0.5rem 0.75rem; z-index: 10; }
+
+:focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px; border-radius: 2px; }
+
+.topbar { display: flex; justify-content: flex-end; padding: 1rem clamp(1rem, 4vw, 2.5rem) 0; }
+.lang { display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.lang-btn {
+  font: 500 0.95rem/1 var(--body);
+  padding: 0.55rem 1rem;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.lang-btn[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+
+main { max-width: 44rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 1.5rem) 3rem; }
+
+/* ---- The card: the one bold element ---- */
+.card {
+  position: relative;
+  margin: 1.5rem 0 3rem;
+  padding: clamp(5rem, 14vw, 6.5rem) clamp(1.25rem, 6vw, 3.5rem) clamp(2.5rem, 7vw, 3.5rem);
+  background: var(--card);
+  border: 1.5px solid var(--kumkum);
+  outline: 6px solid var(--card);
+  box-shadow: 0 0 0 7.5px var(--kumkum);
+  text-align: center;
+  overflow: hidden;
+}
+/* turmeric dabbed on each corner, the way a real patrika is blessed before it is given */
+.card::before, .card::after {
+  content: "";
+  position: absolute;
+  width: 7.5rem; height: 7.5rem;
+  background: radial-gradient(closest-side, var(--pasupu-deep) 55%, rgba(226, 166, 20, 0.55) 72%, transparent 100%);
+  filter: blur(0.6px);
+  pointer-events: none;
+}
+.card::before { left: -3.4rem; bottom: -3.4rem; }
+.card::after { right: -3.4rem; bottom: -3.4rem; }
+
+.thoranam { position: absolute; top: 0; left: 0; width: 100%; height: auto; }
+.thoranam .string { fill: none; stroke: var(--kumkum); stroke-width: 2; }
+.thoranam .leaf { fill: var(--leaf); transform-box: fill-box; transform-origin: 50% 0; }
+.thoranam .bud { fill: var(--pasupu-deep); }
+
+.card-title { font: 400 var(--step-1)/1.2 var(--display); color: var(--kumkum); margin: 0 0 0.25rem; }
+.blessing { margin: 0 0 1.25rem; color: var(--ink-soft); }
+.couple {
+  font: 400 var(--step-4)/1.05 var(--display);
+  margin: 0;
+  color: var(--kumkum);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  letter-spacing: 0.01em;
+}
+.couple .amp { font-size: 0.45em; color: var(--leaf); line-height: 1.4; }
+.invite-line { font-size: var(--step-1); margin: 1.25rem auto 0.25rem; max-width: 28ch; }
+.date-line { font-weight: 600; margin: 0; }
+
+.personal { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px dashed var(--kumkum); }
+.greeting { font: 400 var(--step-2)/1.3 var(--display); margin: 0 0 0.25rem; color: var(--leaf); }
+
+/* ---- Quiet sections ---- */
+.block { margin: 0 0 3rem; max-width: 38rem; }
+h2 { font: 400 var(--step-3)/1.15 var(--display); color: var(--kumkum); margin: 0 0 0.5rem; }
+.lede { color: var(--ink-soft); margin-top: 0; }
+p { max-width: 62ch; }
+
+.timeline { list-style: none; margin: 1.5rem 0 0; padding: 0; border-left: 2px solid var(--leaf); }
+.timeline li { position: relative; padding: 0 0 1.75rem 1.5rem; }
+.timeline li::before {
+  content: "";
+  position: absolute; left: -7px; top: 0.55rem;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--pasupu-deep);
+  box-shadow: 0 0 0 3px var(--pasupu);
+}
+.timeline .ev-date { font-weight: 600; display: block; }
+.timeline .ev-time { color: var(--ink-soft); display: block; }
+.timeline h3 { font: 400 var(--step-2)/1.25 var(--display); margin: 0.2rem 0 0.25rem; color: var(--ink); }
+.timeline .ev-place { font-size: 0.95rem; color: var(--ink-soft); }
+.timeline p { margin: 0.25rem 0; }
+
+.venue { font-style: normal; display: flex; flex-direction: column; margin-bottom: 0.75rem; }
+.venue strong { font-size: var(--step-1); font-weight: 600; }
+.link { color: var(--kumkum); text-underline-offset: 3px; }
+
+/* ---- Forms ---- */
+form { margin-top: 1rem; }
+.field { border: 0; padding: 0; margin: 0 0 1.4rem; }
+legend, .field > label { display: block; font-weight: 600; margin-bottom: 0.4rem; padding: 0; }
+.choice { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; }
+.choice input { width: 1.2rem; height: 1.2rem; accent-color: var(--kumkum); }
+input[type="number"], textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  width: 100%;
+  max-width: 28rem;
+}
+input[type="number"] { max-width: 9rem; }
+[aria-invalid="true"] { border-color: var(--kumkum); box-shadow: 0 0 0 2px rgba(163, 18, 42, 0.25); }
+.hint { margin: 0.3rem 0 0; font-size: 0.95rem; color: var(--ink-soft); }
+.err { margin: 0.3rem 0 0; color: var(--kumkum); font-weight: 600; min-height: 0; }
+.err:empty { display: none; }
+.when-yes[hidden] { display: none; }
+.note { background: var(--card); border-left: 4px solid var(--leaf); padding: 0.5rem 0.85rem; }
+
+.btn {
+  font: 600 var(--step-0)/1 var(--body);
+  min-height: 48px;
+  padding: 0.8rem 1.6rem;
+  border-radius: 999px;
+  border: 2px solid var(--kumkum);
+  background: var(--kumkum);
+  color: var(--card);
+  cursor: pointer;
+}
+.btn:hover { background: #87101f; }
+.btn[disabled] { opacity: 0.6; cursor: progress; }
+.btn-quiet { background: transparent; color: var(--kumkum); }
+.btn-quiet:hover { background: rgba(163, 18, 42, 0.08); }
+.status { min-height: 1.6em; font-weight: 600; }
+.status.ok { color: var(--leaf); }
+.status.bad { color: var(--kumkum); }
+
+.foot { text-align: center; padding: 2rem 1rem 3rem; border-top: 1px solid rgba(59, 13, 20, 0.2); }
+.foot p { margin: 0.25rem auto; }
+.small { font-size: 0.9rem; color: var(--ink-soft); }
+
+/* One orchestrated moment: the thoranam leaves drop in once on load. */
+@media (prefers-reduced-motion: no-preference) {
+  .thoranam .leaf { animation: drop 700ms cubic-bezier(0.2, 0.8, 0.3, 1.2) both; animation-delay: calc(var(--i) * 45ms); }
+  @keyframes drop { from { transform: translateY(-24px) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+}

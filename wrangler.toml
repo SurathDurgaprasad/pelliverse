@@ -1,0 +1,14 @@
+# Cloudflare Worker config for the pelliverse API.
+# NOTE: this repo never runs `wrangler deploy` or `wrangler login`.
+# Secrets are set by the owner with `wrangler secret put <NAME>` (see README).
+name = "pelliverse-api"
+main = "worker/src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Public, non-secret settings. Comma-separated list of allowed browser origins.
+ALLOWED_ORIGINS = "http://localhost:8787,http://localhost:5173"
+
+# Secrets (NOT stored here):
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
+#   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET

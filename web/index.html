@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sravya &amp; Kiran</title>
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <!-- API base URL ("" = same origin). Set to the Worker URL when hosting the site separately. -->
+  <meta name="pelliverse-api" content="" />
+  <!-- Razorpay checkout script. The local dev server swaps this for a mock. -->
+  <meta name="pelliverse-checkout" content="https://checkout.razorpay.com/v1/checkout.js" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@400;500;600&family=Ramaraja&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="schedule.title">Wedding days</a>
+
+  <header class="topbar">
+    <div class="lang" role="group" data-i18n-aria="lang.label" aria-label="Language">
+      <button type="button" class="lang-btn" data-lang="te" aria-pressed="true"></button>
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="card" aria-labelledby="couple">
+      <svg class="thoranam" viewBox="0 0 600 90" aria-hidden="true" focusable="false">
+        <path class="string" d="M0 8 Q300 40 600 8" />
+        <g class="leaves"></g>
+      </svg>
+      <p class="card-title" data-i18n="hero.card_title">Wedding invitation</p>
+      <p class="blessing" data-i18n="hero.blessing">With the blessings of our elders</p>
+      <h1 id="couple" class="couple">
+        <span data-i18n="couple.bride">Sravya</span>
+        <span class="amp" aria-hidden="true">&amp;</span>
+        <span data-i18n="couple.groom">Kiran</span>
+      </h1>
+      <p class="invite-line" data-i18n="hero.invite">invite you to celebrate their wedding</p>
+      <p class="date-line" data-i18n="hero.date">Saturday 13 February 2027, Rajahmundry</p>
+
+      <div class="personal" id="personal" hidden>
+        <p class="greeting" id="greeting"></p>
+        <p data-i18n="hero.personal">Your personal invitation is below.</p>
+      </div>
+      <p class="status" id="invite-status" role="status" hidden></p>
+    </section>
+
+    <section class="block" aria-labelledby="schedule-h">
+      <h2 id="schedule-h" data-i18n="schedule.title">Wedding days</h2>
+      <p class="lede" id="schedule-intro" data-i18n="schedule.intro_public">Two days, three gatherings.</p>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+
+    <section class="block" aria-labelledby="venue-h">
+      <h2 id="venue-h" data-i18n="venue.title">Venue</h2>
+      <address class="venue">
+        <strong data-i18n="venue.name">Kalyani Gardens (fictional venue)</strong>
+        <span data-i18n="venue.address">12 Example Road, Rajahmundry, Andhra Pradesh</span>
+      </address>
+      <p data-i18n="venue.haldi_note">The Haldi is at the bride's family home.</p>
+      <p data-i18n="venue.travel">The airport is about 20 minutes away.</p>
+      <p><a class="link" href="https://www.openstreetmap.org/search?query=Rajahmundry" rel="noopener" target="_blank" data-i18n="venue.directions">Open in maps</a></p>
+    </section>
+
+    <section class="block" aria-labelledby="rsvp-h">
+      <h2 id="rsvp-h" data-i18n="rsvp.title">RSVP</h2>
+      <p class="lede" id="rsvp-public" data-i18n="rsvp.public_note">Please RSVP from your personal link.</p>
+
+      <form id="rsvp-form" novalidate hidden>
+        <p class="note" id="rsvp-update" data-i18n="rsvp.update_note" hidden>You've already replied.</p>
+
+        <fieldset class="field" aria-describedby="err-attending">
+          <legend data-i18n="rsvp.attending">Will you come?</legend>
+          <label class="choice"><input type="radio" name="attending" value="yes" /> <span data-i18n="rsvp.yes">Yes</span></label>
+          <label class="choice"><input type="radio" name="attending" value="no" /> <span data-i18n="rsvp.no">No</span></label>
+          <p class="err" id="err-attending" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="when-yes" id="when-yes">
+          <div class="field">
+            <label for="headcount" data-i18n="rsvp.headcount">How many people, including you?</label>
+            <input id="headcount" name="headcount" type="number" inputmode="numeric" min="1" step="1" aria-describedby="headcount-hint err-headcount" />
+            <p class="hint" id="headcount-hint"></p>
+            <p class="err" id="err-headcount" aria-live="polite"></p>
+          </div>
+
+          <fieldset class="field" aria-describedby="err-meal">
+            <legend data-i18n="rsvp.meal">Meal preference</legend>
+            <label class="choice"><input type="radio" name="meal" value="veg" /> <span data-i18n="meal.veg">Vegetarian</span></label>
+            <label class="choice"><input type="radio" name="meal" value="non_veg" /> <span data-i18n="meal.non_veg">Non-vegetarian</span></label>
+            <label class="choice"><input type="radio" name="meal" value="jain" /> <span data-i18n="meal.jain">Jain</span></label>
+            <p class="err" id="err-meal" aria-live="polite"></p>
+          </fieldset>
+        </div>
+
+        <div class="field">
+          <label for="message" data-i18n="rsvp.message">Message for the couple (optional)</label>
+          <textarea id="message" name="message" rows="3" maxlength="500" aria-describedby="err-message"></textarea>
+          <p class="err" id="err-message" aria-live="polite"></p>
+        </div>
+
+        <button type="submit" class="btn" id="rsvp-submit" data-i18n="rsvp.submit">Send RSVP</button>
+        <p class="status" id="rsvp-status" role="status"></p>
+      </form>
+    </section>
+
+    <section class="block" aria-labelledby="gift-h">
+      <h2 id="gift-h" data-i18n="gift.title">Blessings and gifts</h2>
+      <p data-i18n="gift.intro">Your presence is the gift.</p>
+      <p class="lede" id="gift-public" data-i18n="gift.public_note">Gifts can be sent from your personal invitation link.</p>
+      <form id="gift-form" novalidate hidden>
+        <div class="field">
+          <label for="gift-amount" data-i18n="gift.amount">Amount in rupees</label>
+          <input id="gift-amount" name="amount" type="number" inputmode="numeric" min="101" max="100000" step="1" value="1116" aria-describedby="gift-range" />
+          <p class="hint" id="gift-range" data-i18n="gift.range">₹101 to ₹1,00,000</p>
+        </div>
+        <button type="submit" class="btn btn-quiet" id="gift-submit" data-i18n="gift.submit">Send gift</button>
+        <p class="status" id="gift-status" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-i18n="footer.contact">Questions? Call +91 90000 00010.</p>
+    <p class="small" data-i18n="footer.note">A made-up couple for a demo site.</p>
+  </footer>
+</body>
+</html>
