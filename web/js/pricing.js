@@ -3,19 +3,70 @@ import { PACKAGES, formatRupees } from "./packages.js";
 import { startOrder } from "./order.js";
 import { api } from "./api.js";
 import { openCheckout } from "./checkout.js";
+import { STRINGS } from "./i18n.js";
+import { doorSVG, toranSVG } from "./art.js";
 
 const $ = (sel) => document.querySelector(sel);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const list = $("#prices");
 const form = $("#order-form");
+
+// ---------- hero artwork ----------
+// Telugu lives only in i18n.js, so the Telugu kicker and the door button are filled in here.
+const kicker = $("#kicker");
+kicker.textContent = STRINGS.te["hero.card_title"];
+kicker.hidden = false;
+
+const toran = $("#toran");
+toran.innerHTML = toranSVG(1200);
+// The page's one orchestrated moment: the toran swings down into place on load.
+if (!reduceMotion && toran.animate) {
+  toran.animate(
+    [{ transform: "translateY(-70px) rotate(-1.5deg)" }, { transform: "translateY(0) rotate(1deg)", offset: 0.55 }, { transform: "rotate(-.4deg)", offset: 0.8 }, { transform: "none" }],
+    { duration: 1500, easing: "cubic-bezier(.3,.7,.3,1)" },
+  );
+}
+
+const screen = $("#phone-screen");
+screen.innerHTML = `<span class="mini-glow"></span><span class="mini-doors"><span class="door l">${doorSVG("l")}</span><span class="door r">${doorSVG("r")}</span><span class="dt">${toranSVG(600)}</span><span class="openbtn"><span lang="te"></span><small></small></span></span>`;
+screen.querySelector(".openbtn [lang]").textContent = STRINGS.te["open.button"];
+screen.querySelector(".openbtn small").textContent = STRINGS.en["open.button"];
+
+const from = formatRupees(Math.min(...PACKAGES.map((p) => p.rupees)));
+for (const el of document.querySelectorAll("[data-from]")) el.textContent = from;
+
+// ---------- packages ----------
+const pick = $("#order-pick");
+const included = $("#order-included");
+const cards = new Map();
+
+function choose(id) {
+  const p = PACKAGES.find((x) => x.id === id);
+  if (!p) return;
+  form.elements.package.value = p.id;
+  $("#order-h").textContent = `Order ${p.name} (${formatRupees(p.rupees)})`;
+  included.replaceChildren(...p.items.map((item) => Object.assign(document.createElement("li"), { textContent: item })));
+  $("#order-submit").textContent = `Pay ${formatRupees(p.rupees)} securely`;
+  for (const [pid, card] of cards) card.classList.toggle("picked", pid === p.id);
+}
 
 for (const p of PACKAGES) {
   const li = document.createElement("li");
   li.className = p.best ? "price best" : "price";
+  if (p.best) {
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = "Recommended";
+    li.append(tag);
+  }
   const h = document.createElement("h3");
   h.textContent = p.name;
   const amount = document.createElement("p");
   amount.className = "amount";
   amount.textContent = formatRupees(p.rupees);
+  const once = document.createElement("p");
+  once.className = "once";
+  once.textContent = "paid once";
   const ul = document.createElement("ul");
   for (const item of p.items) {
     const i = document.createElement("li");
@@ -24,18 +75,31 @@ for (const p of PACKAGES) {
   }
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.className = "btn";
+  btn.className = p.best ? "btn maroon" : "btn line";
   btn.textContent = `Choose ${p.name}`;
   btn.addEventListener("click", () => {
-    form.elements.package.value = p.id;
     form.hidden = false;
-    $("#order-h").textContent = `Order ${p.name} (${formatRupees(p.rupees)})`;
-    $("#order-name").focus();
+    choose(p.id);
+    form.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    $("#order-name").focus({ preventScroll: true });
   });
-  li.append(h, amount, ul, btn);
+  li.append(h, amount, once, ul, btn);
   list.append(li);
-}
+  cards.set(p.id, li);
 
+  // the same choice inside the form, so the package can be changed without scrolling back up
+  const label = document.createElement("label");
+  const radio = Object.assign(document.createElement("input"), { type: "radio", name: "package", value: p.id });
+  const b = document.createElement("b");
+  b.textContent = p.name;
+  const price = document.createElement("span");
+  price.textContent = formatRupees(p.rupees);
+  label.append(radio, b, price);
+  pick.append(label);
+}
+pick.addEventListener("change", (ev) => { if (ev.target.name === "package") choose(ev.target.value); });
+
+// ---------- order ----------
 function showErrors(fields = {}) {
   for (const el of form.querySelectorAll(".err")) el.textContent = "";
   for (const el of form.querySelectorAll("[aria-invalid]")) el.removeAttribute("aria-invalid");
@@ -44,6 +108,9 @@ function showErrors(fields = {}) {
     if (err) err.textContent = typeof msg === "string" && msg.includes(" ") ? msg : "Please check this field.";
     form.elements[k]?.setAttribute?.("aria-invalid", "true");
   }
+  // take the person to the first thing to fix
+  const first = Object.keys(fields)[0];
+  if (first) (form.elements[first]?.focus ? form.elements[first] : form.querySelector(`[name="${first}"]`))?.focus();
 }
 
 form.addEventListener("submit", async (ev) => {
@@ -66,6 +133,7 @@ form.addEventListener("submit", async (ev) => {
     status.className = "status ok";
     status.textContent = "Payment received. We will message you on WhatsApp within a day to collect your details.";
     form.reset();
+    for (const card of cards.values()) card.classList.remove("picked");
   } else if (result.state === "invalid") {
     status.textContent = "";
     showErrors(result.fields);
@@ -79,3 +147,21 @@ form.addEventListener("submit", async (ev) => {
     status.textContent = result.message;
   }
 });
+
+// ---------- mobile bar: shown once the hero has scrolled away, hidden at the packages ----------
+const mbar = $("#mbar");
+const seen = { hero: true, packages: false };
+const syncBar = () => {
+  const on = !seen.hero && !seen.packages;
+  mbar.classList.toggle("on", on);
+  mbar.setAttribute("aria-hidden", String(!on));
+  mbar.querySelector("a").tabIndex = on ? 0 : -1;
+};
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) seen[e.target.id === "packages" ? "packages" : "hero"] = e.isIntersecting;
+    syncBar();
+  });
+  io.observe($(".hero"));
+  io.observe($("#packages"));
+}
