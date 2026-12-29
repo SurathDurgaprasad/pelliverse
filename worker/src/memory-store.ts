@@ -42,7 +42,7 @@ export const TOKENS = {
 
 export function sampleFixture(): Fixture {
   const w = "11111111-1111-4111-8111-111111111111";
-  const ev = (id: string, kind: WeddingEvent["kind"], start: string, end: string, order: number): WeddingEvent => ({
+  const ev = (id: string, kind: WeddingEvent["kind"], start: string, end: string, pos: number): WeddingEvent => ({
     id,
     wedding_id: w,
     kind,
@@ -51,7 +51,7 @@ export function sampleFixture(): Fixture {
     venue_name: "Kalyani Gardens (fictional)",
     venue_address: "12 Example Road, Rajahmundry, Andhra Pradesh",
     map_url: null,
-    sort_order: order,
+    sort_order: pos,
   });
   return {
     weddings: [{ id: w, slug: "sravya-weds-kiran", bride_name: "Sravya", groom_name: "Kiran", hashtag: "#SravyaKiranPelli" }],

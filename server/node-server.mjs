@@ -76,7 +76,7 @@ export function createNodeServer({ app, offline = false }) {
         return res.end();
       }
       let path = url.pathname === "/" ? "/index.html" : url.pathname;
-      if (/^\/(make|pricing)\/?$/.test(path)) path = "/make.html";
+      if (/^\/make\/?$/.test(path)) path = "/make.html";
       const file = normalize(join(WEB, decodeURIComponent(path)));
       if (!file.startsWith(normalize(WEB)) || file.split(sep).includes("test")) {
         res.writeHead(404, { "content-type": "text/plain" });
