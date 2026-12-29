@@ -1,10 +1,10 @@
 // Plain Node HTTP server for PelliVerse: serves the static site in web/ and runs the same API handler
 // as the Cloudflare Worker (worker/src/app.ts). No npm packages needed: Node 22.18+ runs the .ts files
-// directly (type stripping). Used by the Hugging Face Space (Dockerfile), `npm start` and the dev server.
+// directly (type stripping). Used by the Render web service (Dockerfile), `npm start` and the dev server.
 //
 // Data: with SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY set, guests and RSVPs live in Supabase.
 // Without them the server runs in demo mode with the made-up sample wedding in memory (RSVPs are kept
-// until the process restarts, which on a free Space happens often).
+// until the process restarts, which on a free Render service happens often).
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
@@ -34,8 +34,8 @@ const TYPES = {
 const SECURITY_HEADERS = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
-  // Hugging Face shows a Space inside a frame on huggingface.co, so framing is allowed there only.
-  "content-security-policy": "frame-ancestors 'self' https://huggingface.co",
+  // The pages are never meant to be shown inside another site's frame.
+  "content-security-policy": "frame-ancestors 'self'",
 };
 
 /** Store and env from process.env. Never logs a key or URL. */
@@ -96,7 +96,7 @@ export function createNodeServer({ app, offline = false }) {
   });
 }
 
-// `node server/node-server.mjs` (Hugging Face Space, `npm start`)
+// `node server/node-server.mjs` (Render, `npm start`)
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const port = Number(process.env.PORT ?? 7860);
   const { app, mode } = appFromEnv();

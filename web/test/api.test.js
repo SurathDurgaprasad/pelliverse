@@ -7,7 +7,7 @@ const res = (status, body, json = true) => ({ ok: status >= 200 && status < 300,
 describe("apiUrl", () => {
   it("uses a relative path with no apiBase, so it works under /<repo>/ on GitHub Pages", () => {
     expect(apiUrl("", "/api/health")).toBe("api/health");
-    expect(apiUrl("https://user-pelliverse.hf.space/", "/api/rsvp")).toBe("https://user-pelliverse.hf.space/api/rsvp");
+    expect(apiUrl("https://pelliverse.onrender.com/", "/api/rsvp")).toBe("https://pelliverse.onrender.com/api/rsvp");
   });
 });
 
@@ -29,7 +29,7 @@ describe("createApi mode", () => {
   });
 
   it("never uses the demo when an apiBase is set, even if the server is down", async () => {
-    const api = createApi({ config: { apiBase: "https://x.hf.space" }, fetchFn: async () => { throw new Error("offline"); } });
+    const api = createApi({ config: { apiBase: "https://x.onrender.com" }, fetchFn: async () => { throw new Error("offline"); } });
     expect(await api.mode()).toBe("server");
     expect(await api.get("/api/invite/x")).toEqual({ ok: false, status: 0, data: null });
   });

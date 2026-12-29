@@ -27,7 +27,7 @@ small fake module injected into `writeWithClaude`, so no key is ever needed and 
 | web/test/i18n.test.js | 6 | Same keys in Telugu and English; every Telugu string listed in NATIVE_REVIEW.md; no Telugu in HTML |
 | web/test/format.test.js, art.test.js | 4 | Dates in Asia/Kolkata; artwork and calendar link |
 | worker/test/api.test.ts | 18 | Invite and RSVP routes, POST guard (415/403), CORS, health, 500 without leaking errors, former payment paths 404 |
-| worker/test/node-server.test.ts | 5 | The Hugging Face server: demo mode, CORS for the Pages origin, guest-link redirect, static files, no files outside web/ |
+| worker/test/node-server.test.ts | 5 | The Node server (Render and npm start): demo mode, CORS for the Pages origin, guest-link redirect, static files, no files outside web/ |
 | worker/test/validation.test.ts | 11 | Server RSVP rules, token shape |
 | worker/test/schema.test.ts | 7 | Tables, RLS on every table, no anon policy, no payment tables, seed data is fictional |
 | worker/test/supabase-store.test.ts | 5 | PostgREST URLs, headers, upsert, generic errors |

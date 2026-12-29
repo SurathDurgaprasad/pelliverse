@@ -19,7 +19,7 @@ afterAll(async () => {
   await new Promise((r) => server?.close(r));
 });
 
-describe("Node server (Hugging Face Space and npm start)", () => {
+describe("Node server (Render and npm start)", () => {
   it("runs in demo mode without Supabase and answers health", async () => {
     const res = await fetch(`${base}/api/health`);
     expect(await res.json()).toEqual({ ok: true, database: false });

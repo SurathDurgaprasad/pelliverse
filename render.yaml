@@ -1,0 +1,15 @@
+# Render Blueprint: runs the PelliVerse API (and a copy of the site) on Render's free plan.
+# Free web services need no card, sleep after 15 minutes without traffic and lose files on restart.
+# No secrets here. For real RSVPs add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the service's
+# Environment tab on Render (optional; without them it runs the in-memory demo wedding).
+services:
+  - type: web
+    name: pelliverse
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: USE_SERVER_KEY
+        value: "0"
