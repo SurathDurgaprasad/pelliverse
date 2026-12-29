@@ -94,7 +94,7 @@ a { color: inherit; }
 
 /* ---- hero: the invitation card itself ---- */
 .card { position: relative; text-align: center; padding: clamp(6.5rem, 18vw, 8rem) 0 1rem; }
-.thoranam { position: absolute; top: 0; left: 50%; width: 100vw; max-width: none; height: auto; transform: translateX(-50%); }
+.thoranam { position: absolute; top: 0; left: 50%; width: min(100vw, 48rem); max-width: none; height: auto; transform: translateX(-50%); }
 .thoranam .string { fill: none; stroke: var(--gold); stroke-width: 2; }
 .thoranam .leaf { fill: #3f8a3a; transform-box: fill-box; transform-origin: 50% 0; }
 .thoranam .leaf.dark { fill: var(--leaf); }
@@ -386,3 +386,5 @@ legend, .field > label { display: block; font-weight: 600; margin-bottom: 0.5rem
 /* package cards stay ivory in both schemes, so their outline button keeps maroon ink */
 .price .btn.line { border-color: rgba(122, 20, 38, 0.4); color: #2a0a10; }
 .price .btn.line:hover { border-color: var(--maroon); }
+/* in-page links land below the sticky header */
+.pricing-page [id] { scroll-margin-top: 84px; }
