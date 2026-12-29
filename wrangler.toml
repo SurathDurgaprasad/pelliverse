@@ -1,22 +1,22 @@
-# Cloudflare Worker for PelliVerse. Deployed from GitHub by Cloudflare's Git integration.
+# Cloudflare Worker for PelliVerse: one Worker serves the static site (web/) and the API.
+# NOTE: this repo never runs `wrangler deploy` or `wrangler login`; the owner does (see HOSTING-PLAN.md).
+# Secrets are set by the owner with `npx wrangler secret put <NAME>` or in the Cloudflare dashboard.
 name = "pelliverse"
-main = "worker/src/index.js"
+main = "worker/src/index.ts"
 compatibility_date = "2026-12-01"
 
 [assets]
-directory = "./site"
-binding = "ASSETS"
-# The Worker answers these paths; everything else is a static file.
-run_worker_first = ["/api/*", "/i/*", "/c/*"]
-
-[[r2_buckets]]
-binding = "PAGES"
-bucket_name = "pelliverse-pages"
+directory = "./web"
+# Only /api/* runs the Worker; every other path is a static file. web/_redirects maps /i/* to
+# index.html (guest links) and web/_headers adds security headers. /pricing serves pricing.html.
+run_worker_first = ["/api/*"]
 
 [vars]
-SITE_URL = "https://pelliverse.in"   # change to the real domain
-SUPABASE_URL = ""                    # https://<project>.supabase.co
-RAZORPAY_KEY_ID = ""                 # rzp_test_... first, rzp_live_... after KYC
+# Public, non-secret settings. Comma-separated browser origins allowed to call the API.
+# Browsers send Origin on every POST, so add the live site's origin here (e.g. https://pelliverse.in).
+ALLOWED_ORIGINS = "http://localhost:8787,http://localhost:5173"
 
-# Secrets, set in the Cloudflare dashboard (Worker > Settings > Variables and secrets), never in this file:
-#   SUPABASE_SERVICE_KEY, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, ADMIN_TOKEN, LINK_SECRET
+# Secrets (NOT stored here):
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
+#   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
+#   ADMIN_TOKEN (24+ random characters, for GET /api/admin/orders)

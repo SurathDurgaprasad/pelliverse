@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PelliVerse: Telugu and English wedding invitation websites</title>
+  <meta name="referrer" content="no-referrer" />
+  <!-- API base URL ("" = same origin). Set to the Worker URL when hosting the site separately. -->
+  <meta name="pelliverse-api" content="" />
+  <!-- Razorpay checkout script. The local dev server swaps this for a mock. -->
+  <meta name="pelliverse-checkout" content="https://checkout.razorpay.com/v1/checkout.js" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script type="module" src="/js/pricing.js"></script>
+</head>
+<body class="pricing-page">
+  <main id="main">
+    <section class="block intro">
+      <p class="card-title">PelliVerse</p>
+      <h1 class="couple">Wedding invitations in Telugu and English</h1>
+      <p class="lede">An invitation website your guests open from WhatsApp: your schedule in both languages, venue and directions,
+        RSVP with a guest count, and a personal link that greets every guest by name.</p>
+      <p><a class="link" href="/">See the sample invitation</a> (Sravya and Kiran are a made-up couple).</p>
+    </section>
+
+    <section class="block" aria-labelledby="steps-h">
+      <h2 id="steps-h">From details to WhatsApp in three steps</h2>
+      <ol class="steps">
+        <li><b>Pick a package and pay once.</b> No subscription.</li>
+        <li><b>Send us your details.</b> Names, muhurtham, venue and guest list; we message you on WhatsApp.</li>
+        <li><b>Share personal links.</b> Each guest gets a link that shows only the events they are invited to.</li>
+      </ol>
+    </section>
+
+    <section class="block wide" aria-labelledby="prices-h">
+      <h2 id="prices-h">One payment per wedding</h2>
+      <ul class="prices" id="prices"></ul>
+    </section>
+
+    <section class="block" aria-labelledby="order-h">
+      <form id="order-form" novalidate hidden>
+        <h2 id="order-h">Order</h2>
+        <input type="hidden" name="package" />
+        <p class="err" id="err-package" aria-live="polite"></p>
+        <div class="field">
+          <label for="order-name">Your name</label>
+          <input id="order-name" name="name" autocomplete="name" maxlength="80" required aria-describedby="err-name" />
+          <p class="err" id="err-name" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="order-phone">WhatsApp number</label>
+          <input id="order-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required aria-describedby="err-phone" />
+          <p class="err" id="err-phone" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="order-email">Email (optional)</label>
+          <input id="order-email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="err-email" />
+          <p class="err" id="err-email" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="order-date">Wedding date</label>
+          <input id="order-date" name="wedding_date" type="date" aria-describedby="err-wedding_date" />
+          <p class="err" id="err-wedding_date" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="order-note">Anything we should know (optional)</label>
+          <textarea id="order-note" name="note" rows="3" maxlength="500" aria-describedby="err-note"></textarea>
+          <p class="err" id="err-note" aria-live="polite"></p>
+        </div>
+        <button type="submit" class="btn" id="order-submit">Pay securely</button>
+        <p class="hint">Payment by UPI or card through Razorpay. The price is set by our server.</p>
+        <p class="status" id="order-status" role="status"></p>
+      </form>
+    </section>
+
+    <section class="block" aria-labelledby="faq-h">
+      <h2 id="faq-h">Questions</h2>
+      <details><summary>Can guests open it without an app?</summary><p>Yes. It is a web page, so it opens from a WhatsApp link or a QR code in any phone browser.</p></details>
+      <details><summary>Who writes the Telugu?</summary><p>You give us the names and details. Every Telugu line is checked by a native speaker before your invitation goes live.</p></details>
+      <details><summary>How many changes can I ask for?</summary><p>Two rounds of changes are included in every package. Further rounds are charged separately.</p></details>
+      <details><summary>How long does the link stay live?</summary><p>Six months after the wedding date, then it becomes your digital album page on Luxury.</p></details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="small">PelliVerse · Terms, privacy and refund pages are still to be written before launch.</p>
+  </footer>
+</body>
+</html>
