@@ -61,10 +61,11 @@ const server = createServer(async (req, res) => {
       return res.end(JSON.stringify({ razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: sig }));
     }
     let path = url.pathname === "/" || /^\/i\/[^/]+\/?$/.test(url.pathname) ? "/index.html" : url.pathname;
+    if (/^\/pricing\/?$/.test(path)) path = "/pricing.html";
     const file = normalize(join(WEB, decodeURIComponent(path)));
     if (!file.startsWith(normalize(WEB))) { res.writeHead(403); return res.end(); }
     let data = await readFile(file);
-    if (path === "/index.html") {
+    if (path.endsWith(".html")) {
       data = Buffer.from(String(data).replace("https://checkout.razorpay.com/v1/checkout.js", "/dev/mock-checkout.js").replace(
         '<link href="https://fonts.googleapis.com', process.env.OFFLINE ? '<link data-offline href="about:blank' : '<link href="https://fonts.googleapis.com'));
     }
@@ -79,6 +80,7 @@ const server = createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log(`pelliverse dev server on ${ORIGIN} (in-memory data, mock payments)`);
   console.log(`  public page:      ${ORIGIN}/`);
+  console.log(`  packages + order: ${ORIGIN}/pricing`);
   for (const [name, tok] of Object.entries(TOKENS)) console.log(`  guest (${name}):  ${ORIGIN}/i/${tok}`);
   console.log(`  add ?tamper=1 to a guest link to simulate a forged payment signature`);
 });

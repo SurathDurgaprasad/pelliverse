@@ -171,3 +171,20 @@ input[type="number"] { max-width: 9rem; }
   .thoranam .leaf { animation: drop 700ms cubic-bezier(0.2, 0.8, 0.3, 1.2) both; animation-delay: calc(var(--i) * 45ms); }
   @keyframes drop { from { transform: translateY(-24px) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
 }
+
+/* ---------- /pricing (package orders) ---------- */
+.pricing-page main { max-width: 64rem; padding-top: 2rem; }
+.pricing-page .intro .couple { font-size: var(--step-3); display: block; text-align: left; }
+.block.wide { max-width: none; }
+.steps { padding-left: 1.25rem; }
+.steps li { margin: 0 0 0.6rem; }
+.prices { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.price { background: var(--card); border: 1.5px solid rgba(59, 13, 20, 0.2); border-radius: 10px; padding: 1.25rem; display: flex; flex-direction: column; }
+.price.best { border-color: var(--kumkum); box-shadow: 0 0 0 2px rgba(163, 18, 42, 0.2); }
+.price h3 { font: 400 var(--step-2)/1.2 var(--display); margin: 0; color: var(--kumkum); }
+.price .amount { font-size: var(--step-2); font-weight: 600; margin: 0.25rem 0 0.75rem; }
+.price ul { padding-left: 1.1rem; margin: 0 0 1rem; flex: 1; }
+.price li { margin: 0 0 0.35rem; }
+#order-form input:not([type="hidden"]) { font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--ink-soft); border-radius: 6px; padding: 0.6rem 0.75rem; width: 100%; max-width: 28rem; }
+details { margin: 0 0 0.75rem; }
+summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
