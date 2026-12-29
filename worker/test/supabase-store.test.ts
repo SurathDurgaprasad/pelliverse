@@ -64,35 +64,6 @@ describe("SupabaseStore (PostgREST over an injected fetch; no network)", () => {
     expect(calls[0].body).toMatchObject({ guest_id: "g1", attending: true, headcount: 2 });
   });
 
-  it("marks paid only where status is still 'created', and throws if nothing changed", async () => {
-    const { f, calls } = fakeFetch(() => ({ body: [] }));
-    const s = new SupabaseStore({ url: URL_, serviceRoleKey: KEY, fetch: f });
-    await expect(s.markGiftPaymentPaid("order_1", "pay_1")).rejects.toThrow("gift_not_markable");
-    expect(calls[0].method).toBe("PATCH");
-    expect(calls[0].url).toBe(`${URL_}/rest/v1/gift_payments?razorpay_order_id=eq.order_1&status=eq.created`);
-    expect(calls[0].body).toMatchObject({ status: "paid", razorpay_payment_id: "pay_1" });
-  });
-
-  it("package orders: mark paid where not yet paid, mark failed only where still created", async () => {
-    const { f, calls } = fakeFetch(() => ({ body: [] }));
-    const s = new SupabaseStore({ url: URL_, serviceRoleKey: KEY, fetch: f });
-    await expect(s.markPackageOrderPaid("order_1", "pay_1")).rejects.toThrow("order_not_markable");
-    expect(calls[0].url).toBe(`${URL_}/rest/v1/package_orders?razorpay_order_id=eq.order_1&status=neq.paid`);
-    expect(calls[0].body).toMatchObject({ status: "paid", razorpay_payment_id: "pay_1" });
-    expect(await s.markPackageOrderFailed("order_1")).toBeNull();
-    expect(calls[1].url).toBe(`${URL_}/rest/v1/package_orders?razorpay_order_id=eq.order_1&status=eq.created`);
-    expect(calls[1].body).toEqual({ status: "failed" });
-  });
-
-  it("lists package orders newest first with an optional status filter", async () => {
-    const { f, calls } = fakeFetch(() => ({ body: [] }));
-    const s = new SupabaseStore({ url: URL_, serviceRoleKey: KEY, fetch: f });
-    await s.listPackageOrders({ limit: 50 });
-    await s.listPackageOrders({ status: "paid", limit: 10 });
-    expect(calls[0].url).toBe(`${URL_}/rest/v1/package_orders?select=*&order=created_at.desc&limit=50`);
-    expect(calls[1].url).toBe(`${URL_}/rest/v1/package_orders?select=*&status=eq.paid&order=created_at.desc&limit=10`);
-  });
-
   it("throws a generic error (no response body) on HTTP failure", async () => {
     const { f } = fakeFetch(() => ({ status: 500, body: { message: "secret detail" } }));
     await expect(new SupabaseStore({ url: URL_, serviceRoleKey: KEY, fetch: f }).getWedding("w1")).rejects.toThrow(

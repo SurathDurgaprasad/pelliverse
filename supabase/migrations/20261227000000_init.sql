@@ -1,11 +1,11 @@
 -- pelliverse initial schema
 -- Access model:
---   * The Cloudflare Worker talks to Supabase with the service-role key (bypasses RLS). Guests never
---     touch the database directly; they only hold an unguessable token and go through the Worker.
---   * Row level security is ON for every table. anon gets NO direct access to guest/RSVP/payment data.
+--   * The API (Cloudflare Worker or the Node server in server/) talks to Supabase with the service-role
+--     key (bypasses RLS). Guests never touch the database directly; they only hold an unguessable token
+--     and go through the API.
+--   * Row level security is ON for every table. anon gets NO direct access to guest or RSVP data.
 --   * Authenticated wedding hosts (weddings.owner_id = auth.uid()) can read and manage their own wedding.
---   * gift_payments can never be inserted or marked paid by a browser: only the Worker (service role)
---     writes them, after verifying the Razorpay signature server-side.
+--   * RSVPs can never be written by a browser directly: only the API (service role) writes them.
 
 -- gen_random_uuid() is built into PostgreSQL 13+, so no extension is needed.
 
@@ -62,7 +62,7 @@ create table public.rsvps (
   check ((attending and headcount >= 1 and meal is not null) or (not attending and headcount = 0))
 );
 
--- Enforce the per-guest cap in the database too (defence in depth; the Worker also validates).
+-- Enforce the per-guest cap in the database too (defence in depth; the API also validates).
 create or replace function public.enforce_rsvp_headcount() returns trigger
 language plpgsql as $$
 declare cap smallint;
@@ -78,21 +78,6 @@ create trigger rsvps_headcount_cap
   before insert or update on public.rsvps
   for each row execute function public.enforce_rsvp_headcount();
 
-create table public.gift_payments (
-  id                   uuid primary key default gen_random_uuid(),
-  wedding_id           uuid not null references public.weddings (id) on delete cascade,
-  guest_id             uuid not null references public.guests (id) on delete cascade,
-  razorpay_order_id    text not null unique,
-  razorpay_payment_id  text unique,
-  amount_paise         integer not null check (amount_paise between 10100 and 10000000),
-  currency             text not null default 'INR' check (currency = 'INR'),
-  status               text not null default 'created' check (status in ('created', 'paid')),
-  created_at           timestamptz not null default now(),
-  paid_at              timestamptz,
-  check ((status = 'paid') = (razorpay_payment_id is not null and paid_at is not null))
-);
-create index gift_payments_wedding_idx on public.gift_payments (wedding_id);
-
 -- ---------------------------------------------------------------------------------------------
 -- Row level security
 -- ---------------------------------------------------------------------------------------------
@@ -101,7 +86,6 @@ alter table public.guests        enable row level security;
 alter table public.events        enable row level security;
 alter table public.guest_events  enable row level security;
 alter table public.rsvps         enable row level security;
-alter table public.gift_payments enable row level security;
 
 -- Helper: is the current user the host of this wedding?
 create or replace function public.is_wedding_host(w uuid) returns boolean
@@ -129,13 +113,9 @@ create policy guest_events_host_all on public.guest_events for all to authentica
   using (exists (select 1 from public.guests g where g.id = guest_id and public.is_wedding_host(g.wedding_id)))
   with check (exists (select 1 from public.guests g where g.id = guest_id and public.is_wedding_host(g.wedding_id)));
 
--- rsvps: hosts can READ responses. Writes happen only via the Worker (service role).
+-- rsvps: hosts can READ responses. Writes happen only via the API (service role).
 create policy rsvps_host_select on public.rsvps for select to authenticated
   using (exists (select 1 from public.guests g where g.id = guest_id and public.is_wedding_host(g.wedding_id)));
 
--- gift_payments: hosts can READ. No insert/update policy for anyone => only the service role writes.
-create policy gift_payments_host_select on public.gift_payments for select to authenticated
-  using (public.is_wedding_host(wedding_id));
-
 -- Belt and braces: strip default table privileges from anon.
-revoke all on public.weddings, public.guests, public.events, public.guest_events, public.rsvps, public.gift_payments from anon;
+revoke all on public.weddings, public.guests, public.events, public.guest_events, public.rsvps from anon;

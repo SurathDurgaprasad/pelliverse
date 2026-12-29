@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Telugu + English wedding invitation site with personal guest links, RSVP and Razorpay gifts (Cloudflare Worker API, Supabase schema).",
+  "description": "Free, open-source Telugu + English wedding invitation website: personal guest links, RSVP, and invitation wording written with your own Claude key. Static front end for GitHub Pages; optional Node/Cloudflare API with Supabase.",
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/test/tsconfig.json",
     "dev": "node scripts/dev-server.mjs",
+    "start": "node server/node-server.mjs",
     "native-review": "node scripts/gen-native-review.mjs",
     "check:sql": "python -I scripts/check-sql.py"
   },
@@ -18,5 +19,9 @@
     "@types/node": "^24.19.5",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
   }
 }

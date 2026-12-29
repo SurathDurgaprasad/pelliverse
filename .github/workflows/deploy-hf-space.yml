@@ -1,0 +1,49 @@
+# Pushes this repository to a Hugging Face Space (Docker SDK) that runs the PelliVerse API and site.
+# Run it by hand (Actions > Deploy backend to Hugging Face Space > Run workflow) after adding:
+#   secret HF_TOKEN  - a Hugging Face access token with write access to the Space
+#   variable HF_SPACE - the Space, as <user>/<space-name>
+name: Deploy backend to Hugging Face Space
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check settings
+        id: check
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
+            echo "::notice::Nothing deployed: add the HF_TOKEN secret and the HF_SPACE variable (user/space-name) first."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif ! printf '%s' "$HF_SPACE" | grep -Eq '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'; then
+            echo "::warning::Nothing deployed: HF_SPACE must look like user/space-name."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push to the Space
+        if: steps.check.outputs.ready == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          mkdir "$RUNNER_TEMP/space"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/space"
+          cp hf-space/README.md "$RUNNER_TEMP/space/README.md"
+          rm -rf "$RUNNER_TEMP/space/.github" "$RUNNER_TEMP/space/web/test"
+          cd "$RUNNER_TEMP/space"
+          git init -q -b main
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Deploy ${GITHUB_SHA::7}"
+          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" main

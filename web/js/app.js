@@ -1,11 +1,9 @@
-// DOM wiring. Logic that matters (validation, routing, gift flow) lives in tested modules.
+// DOM wiring. Logic that matters (validation, routing, the demo API) lives in tested modules.
 import { STRINGS, t } from "./i18n.js";
-import { tokenFromPath } from "./router.js";
+import { tokenFromLocation } from "./router.js";
 import { formatEventDate, formatEventTimeRange } from "./format.js";
 import { validateRsvpForm, toPayload } from "./rsvp-form.js";
-import { startGift } from "./gift.js";
 import { api } from "./api.js";
-import { openCheckout } from "./checkout.js";
 import { PUBLIC_EVENTS } from "./site-data.js";
 import { LOOK, doorSVG, toranSVG, petals, calendarUrl } from "./art.js";
 
@@ -13,7 +11,7 @@ const $ = (sel) => document.querySelector(sel);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const state = {
   lang: localStorage.getItem("pelliverse.lang") === "en" ? "en" : "te",
-  token: tokenFromPath(location.pathname),
+  token: tokenFromLocation(location),
   invite: null,
   events: PUBLIC_EVENTS,
   statuses: {}, // element id -> { key, vars, kind }
@@ -290,31 +288,21 @@ function prefill(rsvp, allowed) {
   syncAttending();
 }
 
-// ---------- gift ----------
-const presets = [...document.querySelectorAll(".preset")];
-const syncPresets = () => { for (const b of presets) b.setAttribute("aria-pressed", String(b.dataset.amount === $("#gift-amount").value)); };
-for (const b of presets) b.addEventListener("click", () => { $("#gift-amount").value = b.dataset.amount; syncPresets(); });
-$("#gift-amount").addEventListener("input", syncPresets);
-$("#gift-form").addEventListener("submit", async (ev) => {
+// ---------- blessings: no gifts, a few words in the RSVP message instead ----------
+$("#bless-cta").addEventListener("click", (ev) => {
   ev.preventDefault();
-  const amount = Number($("#gift-amount").value);
-  const btn = $("#gift-submit");
-  btn.disabled = true;
-  setStatus("gift-status", "gift.processing");
-  let result;
-  try {
-    result = await startGift({ api, openCheckout, token: state.token, amount, name: state.invite.guest.display_name });
-  } catch {
-    result = { state: "failed", error: "gift.err_order" };
-  }
-  btn.disabled = false;
-  if (result.state === "paid") { setStatus("gift-status", "gift.paid", {}, "ok"); burst(); }
-  else if (result.state === "cancelled") setStatus("gift-status", "gift.cancelled");
-  else setStatus("gift-status", result.error, {}, "bad");
+  const msg = $("#message");
+  msg.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+  msg.focus({ preventScroll: true });
 });
 
 // ---------- boot ----------
 async function loadInvite() {
+  // With no server (GitHub Pages), the invitation runs on sample data in this browser: say so.
+  if ((await api.mode()) === "demo") {
+    $("#demo-note").hidden = false;
+    $("#demo-links").hidden = Boolean(state.token);
+  }
   if (!state.token) return;
   setStatus("invite-status", "invite.loading");
   const res = await api.get(`/api/invite/${encodeURIComponent(state.token)}`);
@@ -328,9 +316,9 @@ async function loadInvite() {
   state.events = res.data.events;
   $("#personal").hidden = false;
   $("#rsvp-public").hidden = true;
-  $("#gift-public").hidden = true;
+  $("#bless-public").hidden = true;
+  $("#bless-guest").hidden = false;
   form.hidden = false;
-  $("#gift-form").hidden = false;
   prefill(res.data.rsvp, res.data.guest.allowed_count);
   applyLang();
 }

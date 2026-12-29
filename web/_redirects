@@ -1,1 +1,2 @@
-/i/*  /index.html  200
+/i/:token  /?i=:token  302
+/make  /make.html  301
