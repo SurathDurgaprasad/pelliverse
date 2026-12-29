@@ -4,7 +4,7 @@
 
 ```sh
 npm install
-npm test             # vitest run: all 17 test files, 145 tests
+npm test             # vitest run: all 18 test files, 147 tests
 npm run typecheck    # tsc --noEmit for worker/src, then for worker/test (node + workers types)
 # optional, real PostgreSQL parser over every .sql file:
 #   Windows:       python -m venv .venv; .venv\Scripts\python -m pip install pglast; .venv\Scripts\python -I scripts/check-sql.py
@@ -16,6 +16,15 @@ The tests make **no network calls**. Supabase is replaced by an in-memory `DataS
 client or a fake `fetch`. Worker handlers are tested as plain fetch-handler unit tests
 (`createApp(deps)(request)`). `@cloudflare/vitest-pool-workers` was not used: plain handler tests cover the
 same code without installing workerd.
+
+## Run on 2026-12-29 (UI redesign, branch `ui-redesign`)
+
+Same setup as the run below (Node 22.24, no `node_modules`, local vitest stand-in on Node's test runner, not
+committed). Before the redesign: web 40/40, worker 93/93 (rls not run). After: web **42/42** (new
+`web/test/art.test.js`, 2 tests), worker **93/93**; rls.test.ts (PGlite), `npm test`, `npm run typecheck` and
+the SQL check were not run. Dev server smoke test with curl: `/`, `/pricing`, a guest link and every asset 200;
+`OFFLINE=1` still swaps the Google Fonts link; invite, RSVP and order calls answer as before. No browser was
+available, so neither page was seen rendered or clicked through.
 
 ## Run on 2026-12-29 (after merging the cloud build's ordering, webhook and admin pieces)
 
@@ -52,7 +61,8 @@ vitest, tsc and PGlite were not available:
 | web/test/i18n.test.js | 6 |
 | web/test/router.test.js | 2 |
 | web/test/format.test.js | 2 |
-| **Total** | **145** |
+| web/test/art.test.js (new) | 2 |
+| **Total** | **147** |
 
 ## Earlier run: 2026-12-27 (before the merge)
 
@@ -150,7 +160,7 @@ scripts/check-sql.py -> OK supabase/migrations/20261227000000_init.sql (29 state
 
 ## Known gaps
 
-- **Telugu copy is unreviewed** (71 strings; see NATIVE_REVIEW.md).
+- **Telugu copy is unreviewed** (83 strings; see NATIVE_REVIEW.md).
 - No automated browser/E2E tests: no Playwright here, and its MCP server was unavailable. `web/js/app.js`
   (DOM wiring) is exercised only manually. The language toggle click, form error display and mock-checkout
   dialog were not clicked through in a real browser. The 420px screenshot was cropped by headless Edge's
@@ -163,7 +173,8 @@ scripts/check-sql.py -> OK supabase/migrations/20261227000000_init.sql (29 state
   covered. The webhook is tested with self-made payloads shaped like Razorpay's documented events, not with
   events recorded from Razorpay.
 - `web/js/pricing.js` (DOM wiring of `/pricing`) has no automated test, like `web/js/app.js`; the page was only
-  fetched with curl, not clicked through in a browser.
+  fetched with curl, not clicked through in a browser. The same holds for the door opening, countdown, stepper
+  and gift quick picks added in the UI redesign.
 - Event times in the Telugu locale show "AM/PM" as the browser's `te-IN` Intl data formats it. Couple names in
   Telugu come from i18n, not the database.
 - One earlier full run (during manual testing, while orphaned headless Edge processes were still running)

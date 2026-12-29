@@ -4,7 +4,9 @@ A Telugu + English wedding invitation website for a **made-up couple**, Sravya &
 Rajahmundry: fictional venue, people and phone numbers).
 
 - **Static front end** (`web/`, plain HTML/CSS/ES modules, no build step). Telugu/English toggle, event
-  schedule (Haldi, Pelli, Reception), venue, RSVP, and a gift option.
+  schedule (Haldi, Pelli, Reception), venue, RSVP, and a gift option. The invitation opens with carved temple
+  doors swinging apart onto gold light and falling petals (artwork drawn in code in `web/js/art.js`), and shows
+  a live countdown and an Add to Google Calendar link.
 - **Personal guest links** `/i/<token>`: each guest has an unguessable 32-character token (192 random bits).
   The page shows their name and **only the events they are invited to**.
 - **RSVP**: attending yes/no, headcount (capped at the guest's `allowed_count`), meal preference, message.
@@ -19,7 +21,7 @@ Rajahmundry: fictional venue, people and phone numbers).
 - **Razorpay webhook** confirms package orders and gifts server-to-server (backs up the browser's verify call),
   **admin order list** behind a bearer token, and **`/api/health`**.
 
-> **Telugu text needs native-speaker review.** All 71 Telugu strings were written by a non-native (AI-assisted)
+> **Telugu text needs native-speaker review.** All 83 Telugu strings were written by a non-native (AI-assisted)
 > author. They are listed in [NATIVE_REVIEW.md](NATIVE_REVIEW.md) with the status *needs native-speaker review*.
 > All Telugu lives in `web/js/i18n.js`. There is no Hindi or Tamil text.
 
