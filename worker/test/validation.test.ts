@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateRsvp, validateGiftAmount, isPlausibleToken, MEAL_OPTIONS } from "../src/validation.ts";
+import { validateRsvp, isPlausibleToken, MEAL_OPTIONS } from "../src/validation.ts";
 
 const base = { token: "tok_x", attending: true, headcount: 2, meal: "veg", message: "Congrats!" };
 
@@ -59,18 +59,6 @@ describe("validateRsvp", () => {
   it("rejects a non-object body", () => {
     expect(validateRsvp(null, 3).ok).toBe(false);
     expect(validateRsvp("hi", 3).ok).toBe(false);
-  });
-});
-
-describe("validateGiftAmount", () => {
-  it("accepts whole rupees between 101 and 100000", () => {
-    expect(validateGiftAmount(101)).toEqual({ ok: true, rupees: 101 });
-    expect(validateGiftAmount(100000)).toEqual({ ok: true, rupees: 100000 });
-  });
-  it("rejects too small, too large, fractional and non-number amounts", () => {
-    for (const a of [0, 100, 100001, 250.5, "500", null, Number.NaN]) {
-      expect(validateGiftAmount(a).ok, String(a)).toBe(false);
-    }
   });
 });
 

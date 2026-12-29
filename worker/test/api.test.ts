@@ -1,20 +1,17 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { createApp, type AppEnv } from "../src/app.ts";
-import { hmacSha256Hex } from "../src/razorpay.ts";
-import { MemoryStore, FakeRazorpay, sampleFixture, TOKENS } from "./fakes/memory-store.ts";
+import worker from "../src/index.ts";
+import { MemoryStore, sampleFixture, TOKENS } from "./fakes/memory-store.ts";
 
-const SECRET = "unit_test_secret";
 const ORIGIN = "http://localhost:8787";
 let store: MemoryStore;
-let rzp: FakeRazorpay;
 let env: AppEnv;
 let app: (req: Request) => Promise<Response>;
 
 beforeEach(() => {
   store = new MemoryStore(sampleFixture());
-  rzp = new FakeRazorpay();
-  env = { RAZORPAY_KEY_ID: "rzp_test_dummy", RAZORPAY_KEY_SECRET: SECRET, ALLOWED_ORIGINS: ORIGIN };
-  app = createApp({ store, razorpay: rzp, env });
+  env = { ALLOWED_ORIGINS: ORIGIN };
+  app = createApp({ store, env });
 });
 
 const get = (path: string, headers: Record<string, string> = {}) => app(new Request(`https://api.test${path}`, { headers }));
@@ -111,120 +108,45 @@ describe("POST /api/rsvp", () => {
   });
 });
 
-describe("POST /api/gift/order", () => {
-  it("creates an order via the injected client and records it as 'created'", async () => {
-    const res = await post("/api/gift/order", { token: TOKENS.lakshmi, amount: 1116 });
-    expect(res.status).toBe(200);
-    const body = (await res.json()) as any;
-    expect(body).toEqual({ order_id: "order_FAKE000001", amount_paise: 111600, currency: "INR", key_id: "rzp_test_dummy" });
-    expect(rzp.orders[0].amountPaise).toBe(111600);
-    expect(store.gifts.get("order_FAKE000001")).toMatchObject({ status: "created", guest_id: "g-lakshmi", amount_paise: 111600 });
+describe("browser POST guard", () => {
+  it("rejects a non-JSON content type (cross-site form posts) with 415", async () => {
+    const res = await app(
+      new Request("https://api.test/api/rsvp", { method: "POST", headers: { "content-type": "text/plain", origin: ORIGIN }, body: "{}" }),
+    );
+    expect(res.status).toBe(415);
   });
 
-  it("never returns the key secret", async () => {
-    const text = await (await post("/api/gift/order", { token: TOKENS.lakshmi, amount: 516 })).text();
-    expect(text).not.toContain(SECRET);
-  });
-
-  it("rejects invalid amounts and unknown guests", async () => {
-    expect((await post("/api/gift/order", { token: TOKENS.lakshmi, amount: 50 })).status).toBe(400);
-    expect((await post("/api/gift/order", { token: "C".repeat(32), amount: 516 })).status).toBe(404);
-    expect(rzp.orders).toHaveLength(0);
-  });
-
-  it("returns 503 when Razorpay keys are not configured", async () => {
-    app = createApp({ store, razorpay: rzp, env: { ...env, RAZORPAY_KEY_ID: undefined } });
-    const res = await post("/api/gift/order", { token: TOKENS.lakshmi, amount: 516 });
-    expect(res.status).toBe(503);
-    expect(await res.json()).toEqual({ error: "payments_not_configured" });
-  });
-
-  it("returns 502 when the order client fails", async () => {
-    rzp.fail = true;
-    const res = await post("/api/gift/order", { token: TOKENS.lakshmi, amount: 516 });
-    expect(res.status).toBe(502);
-    expect(store.gifts.size).toBe(0);
+  it("rejects a POST from an origin that is not allowed with 403", async () => {
+    const res = await app(
+      new Request("https://api.test/api/rsvp", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: "https://evil.example.com" },
+        body: JSON.stringify({ token: TOKENS.ravi, attending: false }),
+      }),
+    );
+    expect(res.status).toBe(403);
+    expect(store.rsvps.size).toBe(0);
   });
 });
 
-describe("POST /api/gift/verify", () => {
-  async function makeOrder(token = TOKENS.lakshmi) {
-    return ((await (await post("/api/gift/order", { token, amount: 2116 })).json()) as any).order_id as string;
-  }
-  const verify = (o: string, p: string, s: string) =>
-    post("/api/gift/verify", { razorpay_order_id: o, razorpay_payment_id: p, razorpay_signature: s });
+describe("GET /api/health", () => {
+  it("reports configuration as booleans only", async () => {
+    expect(await (await get("/api/health")).json()).toEqual({ ok: true, database: true });
+  });
 
-  it("marks the payment paid only for a valid server-side signature", async () => {
-    const orderId = await makeOrder();
-    const sig = await hmacSha256Hex(SECRET, `${orderId}|pay_GOOD0001`);
-    const res = await verify(orderId, "pay_GOOD0001", sig);
+  it("answers from the Worker entry point even before Supabase is configured", async () => {
+    const res = await worker.fetch(new Request("https://api.test/api/health"), {});
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: "paid", order_id: orderId });
-    expect(store.gifts.get(orderId)).toMatchObject({ status: "paid", razorpay_payment_id: "pay_GOOD0001" });
+    expect(await res.json()).toEqual({ ok: true, database: false });
   });
+});
 
-  it("rejects a tampered signature and leaves the payment 'created'", async () => {
-    const orderId = await makeOrder();
-    const sig = await hmacSha256Hex(SECRET, `${orderId}|pay_GOOD0001`);
-    const res = await verify(orderId, "pay_GOOD0001", sig.slice(0, -1) + (sig.endsWith("0") ? "1" : "0"));
-    expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: "invalid_signature" });
-    expect(store.gifts.get(orderId)?.status).toBe("created");
-  });
-
-  it("rejects a signature that was issued for a different (wrong) order id", async () => {
-    const orderA = await makeOrder();
-    const orderB = await makeOrder();
-    const sigForA = await hmacSha256Hex(SECRET, `${orderA}|pay_X0001`);
-    const res = await verify(orderB, "pay_X0001", sigForA);
-    expect(res.status).toBe(400);
-    expect(store.gifts.get(orderA)?.status).toBe("created");
-    expect(store.gifts.get(orderB)?.status).toBe("created");
-  });
-
-  it("returns 404 for an order id the server never created", async () => {
-    const sig = await hmacSha256Hex(SECRET, `order_NOTOURS|pay_X`);
-    const res = await verify("order_NOTOURS", "pay_X", sig);
-    expect(res.status).toBe(404);
-    expect(await res.json()).toEqual({ error: "unknown_order" });
-  });
-
-  it("fails closed with 503 when RAZORPAY_KEY_SECRET is missing", async () => {
-    const orderId = await makeOrder();
-    const sig = await hmacSha256Hex(SECRET, `${orderId}|pay_GOOD0001`);
-    app = createApp({ store, razorpay: rzp, env: { ...env, RAZORPAY_KEY_SECRET: undefined } });
-    const res = await verify(orderId, "pay_GOOD0001", sig);
-    expect(res.status).toBe(503);
-    expect(store.gifts.get(orderId)?.status).toBe("created");
-  });
-
-  it("ignores any client-sent 'status: paid' field", async () => {
-    const orderId = await makeOrder();
-    const res = await post("/api/gift/verify", {
-      razorpay_order_id: orderId,
-      razorpay_payment_id: "pay_Z",
-      razorpay_signature: "0".repeat(64),
-      status: "paid",
-      verified: true,
-    });
-    expect(res.status).toBe(400);
-    expect(store.gifts.get(orderId)?.status).toBe("created");
-  });
-
-  it("is idempotent for the same payment and rejects a second, different payment", async () => {
-    const orderId = await makeOrder();
-    const sig1 = await hmacSha256Hex(SECRET, `${orderId}|pay_ONE`);
-    expect((await verify(orderId, "pay_ONE", sig1)).status).toBe(200);
-    expect((await verify(orderId, "pay_ONE", sig1)).status).toBe(200);
-    const sig2 = await hmacSha256Hex(SECRET, `${orderId}|pay_TWO`);
-    expect((await verify(orderId, "pay_TWO", sig2)).status).toBe(409);
-    expect(store.gifts.get(orderId)?.razorpay_payment_id).toBe("pay_ONE");
-  });
-
-  it("rejects missing fields with 400", async () => {
-    const res = await post("/api/gift/verify", { razorpay_order_id: "order_x" });
-    expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: "missing_fields" });
+describe("no payment routes remain (PelliVerse is free)", () => {
+  it("answers 404 for every former payment, order, webhook and admin path", async () => {
+    for (const path of ["/api/gift/order", "/api/gift/verify", "/api/order", "/api/order/verify", "/api/razorpay/webhook"]) {
+      expect((await post(path, {})).status, path).toBe(404);
+    }
+    expect((await get("/api/admin/orders")).status).toBe(404);
   });
 });
 

@@ -1,7 +1,6 @@
-// Cloudflare Worker entry point. Wires real dependencies from environment bindings.
+// Cloudflare Worker entry point (optional free self-hosting). Wires real dependencies from env bindings.
 // Secrets come only from env (wrangler secrets / .dev.vars); nothing is hardcoded.
 import { createApp, healthStatus, type AppEnv } from "./app.ts";
-import { createRazorpayClient } from "./razorpay.ts";
 import { SupabaseStore } from "./supabase-store.ts";
 
 export interface Env extends AppEnv {
@@ -21,11 +20,6 @@ export default {
     }
     const app = createApp({
       store: new SupabaseStore({ url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY, fetch: fetch.bind(globalThis) }),
-      razorpay: createRazorpayClient({
-        keyId: env.RAZORPAY_KEY_ID ?? "",
-        keySecret: env.RAZORPAY_KEY_SECRET ?? "",
-        fetch: fetch.bind(globalThis),
-      }),
       env,
     });
     return app(req);
