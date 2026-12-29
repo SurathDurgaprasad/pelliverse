@@ -40,11 +40,11 @@ describe("migration + seed execute on real Postgres (PGlite)", () => {
     const r = await db.query<{ n: number }>("select count(*)::int as n from public.guests");
     expect(r.rows[0].n).toBe(4);
   });
-  it("has RLS enabled on all six tables", async () => {
+  it("has RLS enabled on all seven tables", async () => {
     const r = await db.query<{ relname: string }>(
       "select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relrowsecurity order by relname",
     );
-    expect(r.rows.map((x) => x.relname)).toEqual(["events", "gift_payments", "guest_events", "guests", "rsvps", "weddings"]);
+    expect(r.rows.map((x) => x.relname)).toEqual(["events", "gift_payments", "guest_events", "guests", "package_orders", "rsvps", "weddings"]);
   });
 });
 
@@ -54,6 +54,24 @@ describe("anon role (a browser with the public anon key)", () => {
   });
   it("cannot mark a gift as paid", async () => {
     await expect(as("anon", null, "update public.gift_payments set status = 'paid'")).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe("package_orders (customer phones and emails)", () => {
+  it("anon and even a wedding host cannot read or insert orders", async () => {
+    await expect(as("anon", null, "select phone from public.package_orders")).rejects.toThrow(/permission denied/);
+    await expect(as("authenticated", HOST, "select phone from public.package_orders")).rejects.toThrow(/permission denied/);
+    await expect(
+      as("authenticated", HOST, "insert into public.package_orders (package, amount_paise, customer_name, phone, razorpay_order_id) values ('basic', 69900, 'X', '9000000011', 'order_p')"),
+    ).rejects.toThrow(/permission denied/);
+  });
+  it("rejects an unknown package and a 'paid' order without a payment id", async () => {
+    await expect(
+      db.query("insert into public.package_orders (package, amount_paise, customer_name, phone, razorpay_order_id) values ('gold', 1, 'X', '9000000011', 'order_q')"),
+    ).rejects.toThrow(/check constraint/);
+    await expect(
+      db.query("insert into public.package_orders (package, amount_paise, customer_name, phone, razorpay_order_id, status) values ('basic', 69900, 'X', '9000000011', 'order_r', 'paid')"),
+    ).rejects.toThrow(/check constraint/);
   });
 });
 

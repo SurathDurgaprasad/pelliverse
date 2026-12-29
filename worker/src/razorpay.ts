@@ -46,6 +46,23 @@ export async function verifyPaymentSignature(input: {
     : { ok: false, reason: "signature_mismatch" };
 }
 
+/**
+ * Razorpay webhook signature: HMAC-SHA256 of the raw request body with the webhook secret,
+ * sent hex-encoded in the X-Razorpay-Signature header. Fails closed without a secret.
+ */
+export async function verifyWebhookSignature(input: {
+  rawBody: string;
+  signature: string | null;
+  secret: string | undefined;
+}): Promise<VerifyResult> {
+  if (!input.secret) return { ok: false, reason: "missing_secret" };
+  if (!input.signature || !/^[0-9a-fA-F]{64}$/.test(input.signature)) return { ok: false, reason: "malformed_signature" };
+  const expected = await hmacSha256Hex(input.secret, input.rawBody);
+  return timingSafeEqualHex(expected, input.signature.toLowerCase())
+    ? { ok: true }
+    : { ok: false, reason: "signature_mismatch" };
+}
+
 export interface RazorpayOrder {
   id: string;
   amount: number; // paise

@@ -1,5 +1,6 @@
 // Data-access interface. Production uses SupabaseStore (supabase-store.ts); tests use an in-memory fake.
-import type { Meal } from "./validation.ts";
+import type { PackageId } from "./packages.ts";
+import type { Meal, PackageOrderInput } from "./validation.ts";
 
 export interface Wedding {
   id: string;
@@ -55,6 +56,26 @@ export interface GiftPayment {
   paid_at: string | null;
 }
 
+export type PackageOrderStatus = "created" | "paid" | "failed";
+
+/** A couple's order for an invitation package (the business side; gift_payments are guests' gifts). */
+export interface PackageOrder {
+  id: string;
+  package: PackageId;
+  amount_paise: number;
+  currency: "INR";
+  customer_name: string;
+  phone: string;
+  email: string | null;
+  wedding_date: string | null;
+  note: string | null;
+  status: PackageOrderStatus;
+  razorpay_order_id: string;
+  razorpay_payment_id: string | null;
+  created_at: string;
+  paid_at: string | null;
+}
+
 export interface DataStore {
   getGuestByToken(token: string): Promise<Guest | null>;
   getWedding(weddingId: string): Promise<Wedding | null>;
@@ -72,4 +93,13 @@ export interface DataStore {
   getGiftPaymentByOrderId(orderId: string): Promise<GiftPayment | null>;
   /** Marks paid only if currently "created". Returns the updated row. */
   markGiftPaymentPaid(orderId: string, paymentId: string): Promise<GiftPayment>;
+
+  createPackageOrder(input: PackageOrderInput & { amount_paise: number; currency: "INR"; razorpay_order_id: string }): Promise<PackageOrder>;
+  getPackageOrderByOrderId(orderId: string): Promise<PackageOrder | null>;
+  /** Marks paid only if not already paid ("created" or "failed"). Returns the updated row. */
+  markPackageOrderPaid(orderId: string, paymentId: string): Promise<PackageOrder>;
+  /** Marks failed only if still "created". Returns null when nothing changed. */
+  markPackageOrderFailed(orderId: string): Promise<PackageOrder | null>;
+  /** Newest first. */
+  listPackageOrders(opts: { status?: PackageOrderStatus; limit: number }): Promise<PackageOrder[]>;
 }

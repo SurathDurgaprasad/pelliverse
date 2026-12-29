@@ -1,5 +1,5 @@
 // In-memory DataStore fake used by tests and the local dev server.
-import type { DataStore, Guest, GiftPayment, Rsvp, Wedding, WeddingEvent } from "../../src/data.ts";
+import type { DataStore, Guest, GiftPayment, PackageOrder, Rsvp, Wedding, WeddingEvent } from "../../src/data.ts";
 
 export interface Fixture {
   weddings: Wedding[];
@@ -11,6 +11,7 @@ export interface Fixture {
 export class MemoryStore implements DataStore {
   rsvps = new Map<string, Rsvp>();
   gifts = new Map<string, GiftPayment>();
+  orders = new Map<string, PackageOrder>();
   private fx: Fixture;
   private seq = 0;
   constructor(fx: Fixture) {
@@ -55,6 +56,41 @@ export class MemoryStore implements DataStore {
     const updated: GiftPayment = { ...row, status: "paid", razorpay_payment_id: paymentId, paid_at: new Date().toISOString() };
     this.gifts.set(orderId, updated);
     return updated;
+  }
+  async createPackageOrder(input: Parameters<DataStore["createPackageOrder"]>[0]) {
+    const row: PackageOrder = {
+      id: `ord_${++this.seq}`,
+      ...input,
+      status: "created",
+      razorpay_payment_id: null,
+      created_at: new Date(Date.now() + this.seq).toISOString(),
+      paid_at: null,
+    };
+    this.orders.set(input.razorpay_order_id, row);
+    return row;
+  }
+  async getPackageOrderByOrderId(orderId: string) {
+    return this.orders.get(orderId) ?? null;
+  }
+  async markPackageOrderPaid(orderId: string, paymentId: string) {
+    const row = this.orders.get(orderId);
+    if (!row || row.status === "paid") throw new Error("not_markable");
+    const updated: PackageOrder = { ...row, status: "paid", razorpay_payment_id: paymentId, paid_at: new Date().toISOString() };
+    this.orders.set(orderId, updated);
+    return updated;
+  }
+  async markPackageOrderFailed(orderId: string) {
+    const row = this.orders.get(orderId);
+    if (!row || row.status !== "created") return null;
+    const updated: PackageOrder = { ...row, status: "failed" };
+    this.orders.set(orderId, updated);
+    return updated;
+  }
+  async listPackageOrders(opts: { status?: PackageOrder["status"]; limit: number }) {
+    return [...this.orders.values()]
+      .filter((o) => !opts.status || o.status === opts.status)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, opts.limit);
   }
 }
 
