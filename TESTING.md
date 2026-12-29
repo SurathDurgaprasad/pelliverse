@@ -170,3 +170,9 @@ scripts/check-sql.py -> OK supabase/migrations/20261227000000_init.sql (29 state
   printed 101/101 passed but the process did not exit within 100s. It could not be reproduced afterwards: 4
   further full runs plus the `hanging-process` reporter all exited cleanly in 7 to 11s. No root cause was
   confirmed, and no timeout was added to hide it.
+
+## Run on Linux with packages installed (2026-12-29)
+
+Node 24.24, Python 3.13, on a cloud machine with each project's listed packages installed.
+
+`npm ci`, then `npm test`: 17 files, 145 passed. `npm run typecheck`: no errors. `python3 -I scripts/check-sql.py` (pglast): passed.
