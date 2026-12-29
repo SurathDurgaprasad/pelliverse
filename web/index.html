@@ -4,20 +4,23 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sravya &amp; Kiran</title>
+  <meta name="claude:search" content="A Telugu and English wedding invitation website for a made-up couple, Sravya and Kiran. Carved maroon temple doors open in gold light and falling petals onto the invitation: an illustrated couple under a mandapam, a live countdown, the schedule of ceremonies, venue with directions and a calendar link, RSVP and gifts from each guest's personal link." />
   <meta name="robots" content="noindex" />
   <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#5c0f1c" />
   <!-- API base URL ("" = same origin). Set to the Worker URL when hosting the site separately. -->
   <meta name="pelliverse-api" content="" />
   <!-- Razorpay checkout script. The local dev server swaps this for a mock. -->
   <meta name="pelliverse-checkout" content="https://checkout.razorpay.com/v1/checkout.js" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@400;500;600&family=Ramaraja&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Guntur:wght@400;500;600&family=Tiro+Telugu&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/styles.css" />
   <script type="module" src="/js/app.js"></script>
 </head>
-<body>
-  <a class="skip" href="#main" data-i18n="schedule.title">Wedding days</a>
+<body class="invite-page">
+  <a class="skip" href="#main" data-skip data-i18n="nav.skip">Skip to the invitation</a>
+  <div class="frame" aria-hidden="true"></div>
 
   <header class="topbar">
     <div class="lang" role="group" data-i18n-aria="lang.label" aria-label="Language">
@@ -26,25 +29,69 @@
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="card" aria-labelledby="couple">
-      <svg class="thoranam" viewBox="0 0 600 90" aria-hidden="true" focusable="false">
+      <svg class="thoranam" viewBox="0 0 600 90" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false">
         <path class="string" d="M0 8 Q300 40 600 8" />
         <g class="leaves"></g>
       </svg>
-      <p class="card-title" data-i18n="hero.card_title">Wedding invitation</p>
-      <p class="blessing" data-i18n="hero.blessing">With the blessings of our elders</p>
-      <h1 id="couple" class="couple">
+      <p class="card-title rv" data-i18n="hero.card_title">Wedding invitation</p>
+      <p class="blessing rv" data-i18n="hero.blessing">With the blessings of our elders</p>
+
+      <div class="personal rv" id="personal" hidden>
+        <p class="greeting" id="greeting"></p>
+        <p data-i18n="hero.personal">Your personal invitation is below.</p>
+      </div>
+
+      <svg class="mandapam rv" viewBox="0 0 320 270" role="img" data-i18n-aria="hero.illustration" aria-label="Illustration of the bride and groom under a wedding mandapam">
+        <rect x="30" y="40" width="14" height="220" fill="#f2b51d" /><rect x="276" y="40" width="14" height="220" fill="#f2b51d" />
+        <path d="M30 80h14M30 200h14M276 80h14M276 200h14" stroke="#7a1426" stroke-width="3" />
+        <path d="M24 44 Q160 -18 296 44" fill="none" stroke="#f2b51d" stroke-width="8" />
+        <path d="M40 46l6 20 6-20zM72 46l6 20 6-20zM104 46l6 20 6-20zM136 46l6 20 6-20zM168 46l6 20 6-20zM200 46l6 20 6-20zM232 46l6 20 6-20zM264 46l6 20 6-20z" fill="#3f8a3a" />
+        <path d="M56 46l6 20 6-20zM88 46l6 20 6-20zM120 46l6 20 6-20zM152 46l6 20 6-20zM184 46l6 20 6-20zM216 46l6 20 6-20zM248 46l6 20 6-20z" fill="#2f7232" />
+        <path d="M62 66v26M94 66v34M226 66v34M258 66v26" stroke="#fffdf4" stroke-width="4.5" stroke-dasharray="1 6" stroke-linecap="round" />
+        <path d="M151 22q9 13 18 0q0-7-9-8q-9 1-9 8z" fill="#f2b51d" /><circle cx="160" cy="9" r="6" fill="#7a4a1f" />
+        <path d="M154 11l-6-5M166 11l6-5" stroke="#3f8a3a" stroke-width="3" stroke-linecap="round" />
+        <ellipse cx="160" cy="262" rx="120" ry="8" fill="rgba(0,0,0,.25)" />
+        <g id="diya"><path d="M53 248q13 13 26 0z" fill="#b5651d" /><path d="M53 248h26" stroke="#f2b51d" stroke-width="2" /><path d="M66 245q-6-9 0-19q6 10 0 19z" fill="#ffbf00" /><path d="M66 244q-2.5-5 0-10q2.5 5 0 10z" fill="#fff4e0" /></g>
+        <use href="#diya" x="188" />
+        <path d="M100 150 Q96 205 82 258 L150 258 Q140 205 138 150z" fill="#c2183a" />
+        <path d="M84 250 L150 250 L150 258 L82 258z" fill="#f2b51d" />
+        <path d="M100 150 L138 150 L146 210 Q120 190 104 196z" fill="#f2b51d" opacity=".85" />
+        <rect x="104" y="128" width="30" height="26" rx="8" fill="#7a1426" />
+        <circle cx="119" cy="108" r="17" fill="#c68b5e" />
+        <path d="M102 104 Q119 84 136 104 Q132 92 119 90 Q106 92 102 104z" fill="#1b0a0e" />
+        <circle cx="102" cy="112" r="9" fill="#1b0a0e" /><circle cx="96" cy="106" r="2.5" fill="#fff" /><circle cx="96" cy="113" r="2.5" fill="#fff" /><circle cx="99" cy="119" r="2.5" fill="#fff" />
+        <circle cx="121" cy="101" r="1.8" fill="#c2183a" /><path d="M113 112 q3 2 6 0 M123 112 q3 2 6 0" stroke="#1b0a0e" stroke-width="1.4" fill="none" />
+        <path d="M108 130 Q119 142 130 130" fill="none" stroke="#f2b51d" stroke-width="3" />
+        <path d="M182 150 L220 150 L224 258 L178 258z" fill="#fff8ec" />
+        <path d="M179 250 L223 250 L224 258 L178 258z" fill="#f2b51d" />
+        <rect x="180" y="126" width="42" height="70" rx="10" fill="#f6e7c8" />
+        <path d="M186 128 L216 196" stroke="#f2b51d" stroke-width="7" />
+        <circle cx="201" cy="106" r="17" fill="#b5784c" />
+        <path d="M184 102 Q201 82 218 102 Q216 90 201 88 Q186 90 184 102z" fill="#1b0a0e" />
+        <path d="M201 92 v9" stroke="#c2183a" stroke-width="2.4" /><path d="M193 110 q3 2 6 0 M203 110 q3 2 6 0" stroke="#1b0a0e" stroke-width="1.4" fill="none" />
+        <path d="M134 158 Q160 196 186 158" fill="none" stroke="#fffdf4" stroke-width="6" stroke-dasharray="1 7" stroke-linecap="round" />
+        <path d="M134 158 Q160 192 186 158" fill="none" stroke="#ff7b00" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round" />
+      </svg>
+
+      <h1 id="couple" class="couple rv">
         <span data-i18n="couple.bride">Sravya</span>
         <span class="amp" aria-hidden="true">&amp;</span>
         <span data-i18n="couple.groom">Kiran</span>
       </h1>
-      <p class="invite-line" data-i18n="hero.invite">invite you to celebrate their wedding</p>
-      <p class="date-line" data-i18n="hero.date">Saturday 13 February 2027, Rajahmundry</p>
+      <p class="invite-line rv" data-i18n="hero.invite">invite you to celebrate their wedding</p>
+      <p class="date-line rv" data-i18n="hero.date">Saturday 13 February 2027, Rajahmundry</p>
 
-      <div class="personal" id="personal" hidden>
-        <p class="greeting" id="greeting"></p>
-        <p data-i18n="hero.personal">Your personal invitation is below.</p>
+      <div class="countdown rv" id="countdown" hidden>
+        <p class="cd-label" id="cd-label" data-i18n="countdown.label">Time until the celebrations</p>
+        <p class="cd-event" id="cd-event"></p>
+        <div class="cd-grid" role="timer" aria-labelledby="cd-label cd-event">
+          <div><b id="cd-d">0</b><span data-i18n="countdown.days">days</span></div>
+          <div><b id="cd-h">0</b><span data-i18n="countdown.hours">hours</span></div>
+          <div><b id="cd-m">0</b><span data-i18n="countdown.minutes">minutes</span></div>
+          <div><b id="cd-s">0</b><span data-i18n="countdown.seconds">seconds</span></div>
+        </div>
       </div>
       <p class="status" id="invite-status" role="status" hidden></p>
     </section>
@@ -63,36 +110,47 @@
       </address>
       <p data-i18n="venue.haldi_note">The Haldi is at the bride's family home.</p>
       <p data-i18n="venue.travel">The airport is about 20 minutes away.</p>
-      <p><a class="link" href="https://www.openstreetmap.org/search?query=Rajahmundry" rel="noopener" target="_blank" data-i18n="venue.directions">Open in maps</a></p>
+      <p class="actions">
+        <a class="btn gold" href="https://www.openstreetmap.org/search?query=Rajahmundry" rel="noopener" target="_blank" data-i18n="venue.directions">Open in maps</a>
+        <a class="btn line" id="cal-link" href="https://calendar.google.com/calendar/render?action=TEMPLATE" rel="noopener" target="_blank" data-i18n="venue.calendar" hidden>Add to Google Calendar</a>
+      </p>
     </section>
 
     <section class="block" aria-labelledby="rsvp-h">
       <h2 id="rsvp-h" data-i18n="rsvp.title">RSVP</h2>
       <p class="lede" id="rsvp-public" data-i18n="rsvp.public_note">Please RSVP from your personal link.</p>
 
-      <form id="rsvp-form" novalidate hidden>
+      <form id="rsvp-form" class="panel" novalidate hidden>
         <p class="note" id="rsvp-update" data-i18n="rsvp.update_note" hidden>You've already replied.</p>
 
         <fieldset class="field" aria-describedby="err-attending">
           <legend data-i18n="rsvp.attending">Will you come?</legend>
-          <label class="choice"><input type="radio" name="attending" value="yes" /> <span data-i18n="rsvp.yes">Yes</span></label>
-          <label class="choice"><input type="radio" name="attending" value="no" /> <span data-i18n="rsvp.no">No</span></label>
+          <div class="tiles two">
+            <label class="choice"><input type="radio" name="attending" value="yes" /> <span data-i18n="rsvp.yes">Yes</span></label>
+            <label class="choice"><input type="radio" name="attending" value="no" /> <span data-i18n="rsvp.no">No</span></label>
+          </div>
           <p class="err" id="err-attending" aria-live="polite"></p>
         </fieldset>
 
         <div class="when-yes" id="when-yes">
           <div class="field">
             <label for="headcount" data-i18n="rsvp.headcount">How many people, including you?</label>
-            <input id="headcount" name="headcount" type="number" inputmode="numeric" min="1" step="1" aria-describedby="headcount-hint err-headcount" />
+            <div class="stepper">
+              <button type="button" class="step" data-step="-1" data-i18n-aria="rsvp.fewer" aria-label="One person fewer">−</button>
+              <input id="headcount" name="headcount" type="number" inputmode="numeric" min="1" step="1" aria-describedby="headcount-hint err-headcount" />
+              <button type="button" class="step" data-step="1" data-i18n-aria="rsvp.more" aria-label="One person more">+</button>
+            </div>
             <p class="hint" id="headcount-hint"></p>
             <p class="err" id="err-headcount" aria-live="polite"></p>
           </div>
 
           <fieldset class="field" aria-describedby="err-meal">
             <legend data-i18n="rsvp.meal">Meal preference</legend>
-            <label class="choice"><input type="radio" name="meal" value="veg" /> <span data-i18n="meal.veg">Vegetarian</span></label>
-            <label class="choice"><input type="radio" name="meal" value="non_veg" /> <span data-i18n="meal.non_veg">Non-vegetarian</span></label>
-            <label class="choice"><input type="radio" name="meal" value="jain" /> <span data-i18n="meal.jain">Jain</span></label>
+            <div class="tiles">
+              <label class="choice"><input type="radio" name="meal" value="veg" /> <span data-i18n="meal.veg">Vegetarian</span></label>
+              <label class="choice"><input type="radio" name="meal" value="non_veg" /> <span data-i18n="meal.non_veg">Non-vegetarian</span></label>
+              <label class="choice"><input type="radio" name="meal" value="jain" /> <span data-i18n="meal.jain">Jain</span></label>
+            </div>
             <p class="err" id="err-meal" aria-live="polite"></p>
           </fieldset>
         </div>
@@ -103,7 +161,7 @@
           <p class="err" id="err-message" aria-live="polite"></p>
         </div>
 
-        <button type="submit" class="btn" id="rsvp-submit" data-i18n="rsvp.submit">Send RSVP</button>
+        <button type="submit" class="btn gold wide" id="rsvp-submit" data-i18n="rsvp.submit">Send RSVP</button>
         <p class="status" id="rsvp-status" role="status"></p>
       </form>
     </section>
@@ -112,13 +170,19 @@
       <h2 id="gift-h" data-i18n="gift.title">Blessings and gifts</h2>
       <p data-i18n="gift.intro">Your presence is the gift.</p>
       <p class="lede" id="gift-public" data-i18n="gift.public_note">Gifts can be sent from your personal invitation link.</p>
-      <form id="gift-form" novalidate hidden>
+      <form id="gift-form" class="panel" novalidate hidden>
+        <div class="presets" role="group" data-i18n-aria="gift.presets" aria-label="Pick an amount">
+          <button type="button" class="preset" data-amount="516" aria-pressed="false">₹516</button>
+          <button type="button" class="preset" data-amount="1116" aria-pressed="true">₹1,116</button>
+          <button type="button" class="preset" data-amount="2116" aria-pressed="false">₹2,116</button>
+          <button type="button" class="preset" data-amount="5116" aria-pressed="false">₹5,116</button>
+        </div>
         <div class="field">
           <label for="gift-amount" data-i18n="gift.amount">Amount in rupees</label>
-          <input id="gift-amount" name="amount" type="number" inputmode="numeric" min="101" max="100000" step="1" value="1116" aria-describedby="gift-range" />
+          <div class="rupee"><span aria-hidden="true">₹</span><input id="gift-amount" name="amount" type="number" inputmode="numeric" min="101" max="100000" step="1" value="1116" aria-describedby="gift-range" /></div>
           <p class="hint" id="gift-range" data-i18n="gift.range">₹101 to ₹1,00,000</p>
         </div>
-        <button type="submit" class="btn btn-quiet" id="gift-submit" data-i18n="gift.submit">Send gift</button>
+        <button type="submit" class="btn line wide" id="gift-submit" data-i18n="gift.submit">Send gift</button>
         <p class="status" id="gift-status" role="status"></p>
       </form>
     </section>
@@ -128,5 +192,7 @@
     <p data-i18n="footer.contact">Questions? Call +91 90000 00010.</p>
     <p class="small" data-i18n="footer.note">A made-up couple for a demo site.</p>
   </footer>
+
+  <canvas class="petals" id="petals" aria-hidden="true"></canvas>
 </body>
 </html>
