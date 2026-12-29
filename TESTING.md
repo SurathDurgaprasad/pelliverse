@@ -2,12 +2,13 @@
 
 ## How to run
 
-```powershell
+```sh
 npm install
-npm test             # vitest run: all 14 test files
+npm test             # vitest run: all 17 test files, 145 tests
 npm run typecheck    # tsc --noEmit for worker/src, then for worker/test (node + workers types)
 # optional, real PostgreSQL parser over every .sql file:
-python -m venv .venv; .venv\Scripts\python -m pip install pglast; .venv\Scripts\python -I scripts/check-sql.py
+#   Windows:       python -m venv .venv; .venv\Scripts\python -m pip install pglast; .venv\Scripts\python -I scripts/check-sql.py
+#   Linux / macOS: python3 -m venv .venv && .venv/bin/python -m pip install pglast && .venv/bin/python -I scripts/check-sql.py
 ```
 
 The tests make **no network calls**. Supabase is replaced by an in-memory `DataStore` fake, or by PGlite
@@ -16,7 +17,44 @@ client or a fake `fetch`. Worker handlers are tested as plain fetch-handler unit
 (`createApp(deps)(request)`). `@cloudflare/vitest-pool-workers` was not used: plain handler tests cover the
 same code without installing workerd.
 
-## Latest run: 2026-12-27
+## Run on 2026-12-29 (after merging the cloud build's ordering, webhook and admin pieces)
+
+Run on Linux with Node 22.24 and **no `node_modules`** (installs were not allowed in that session), so
+vitest, tsc and PGlite were not available:
+
+- 16 of the 17 test files (133 of 145 tests) were run with Node's own test runner and a small local stand-in
+  for the vitest API (not committed): **133 passed, 0 failed**. `worker/test/rls.test.ts` (12 tests) needs
+  PGlite and was not run as a file. Instead the same checks (plus the new `package_orders` ones) were run as SQL
+  against a throwaway **real PostgreSQL 16** with the Supabase shim, both migrations and the seed: all passed.
+- Not run: `npm test` itself (vitest), `npm run typecheck` (tsc), `scripts/check-sql.py` (pglast). Run these
+  after `npm install` before relying on this branch.
+- Dev server smoke test with curl: `/pricing` 200 with the mock checkout swapped in, `/api/health`, an order
+  created at the server price (a client `amount` was ignored), mock-signed verify returned `paid`, a POST from
+  another origin got 403, a `text/plain` POST got 415.
+- Mutation check: removing the webhook's amount check or the origin guard made 2 tests fail. Restored.
+
+| Test file | Tests |
+|---|---|
+| worker/test/api.test.ts | 26 |
+| worker/test/orders.test.ts (new: orders, webhook, admin, health, POST guard) | 22 |
+| worker/test/razorpay-signature.test.ts | 11 |
+| worker/test/razorpay-client.test.ts | 2 |
+| worker/test/validation.test.ts | 13 |
+| worker/test/token.test.ts | 2 |
+| worker/test/supabase-store.test.ts | 8 |
+| worker/test/entry.test.ts | 1 |
+| worker/test/schema.test.ts | 8 |
+| worker/test/rls.test.ts | 12 |
+| web/test/rsvp-form.test.js | 9 |
+| web/test/gift.test.js | 5 |
+| web/test/order.test.js (new) | 12 |
+| web/test/packages.test.js (new) | 4 |
+| web/test/i18n.test.js | 6 |
+| web/test/router.test.js | 2 |
+| web/test/format.test.js | 2 |
+| **Total** | **145** |
+
+## Earlier run: 2026-12-27 (before the merge)
 
 ```
 npm test  (vitest 5.1.2, Node 24.15.0, Windows 11)
@@ -65,11 +103,25 @@ scripts/check-sql.py -> OK supabase/migrations/20261227000000_init.sql (29 state
   normalised to 0, upsert instead of duplicate, bad JSON, the 500-character message limit, and meal enum.
   Internal errors return a generic 500, and the log omits the error message.
 - **Client validation** mirrors the server rules (same cases), and so does the payload builder.
+- **Package orders** (`orders.test.ts`, `order.test.js`, `packages.test.js`). The price comes from the server
+  list and a client-sent amount is ignored; field validation (unknown package, name, phone, email, real calendar
+  dates, note length); 503 without keys, 502 when Razorpay fails; verify marks paid only on a valid signature,
+  is idempotent, 409s a second payment, and a gift order id is not accepted as a package order. Client rules are
+  checked case by case against the server's validator, and the prices shown on `/pricing` must equal the
+  server's.
+- **Razorpay webhook.** Valid signature marks a package order or a gift paid once; forged, wrongly keyed or
+  missing signatures get 401 and change nothing; no secret gives 503; an amount below the order is not marked
+  paid; `payment.failed` marks a `created` order failed and a later success still counts.
+- **Admin and health.** Bearer token must match exactly; a missing or short `ADMIN_TOKEN` refuses everyone;
+  orders list newest first with a status filter. `/api/health` returns booleans only, also before Supabase is
+  configured.
+- **POST guard.** Non-JSON bodies get 415 and POSTs from an unlisted origin get 403.
 - **Client gift flow.** Success is shown only when the server says `paid`. A server rejection is shown as a
   failure even if checkout "succeeded". Cancel never calls verify.
 - **Supabase data access.** PostgREST URLs and service-role headers are checked, plus URL-encoding, upsert on
   conflict, "mark paid only where status = created", and a generic error on HTTP failure.
-- **Schema, executed in PGlite.** The migration and seed run on real Postgres. RLS is on for all 6 tables. `anon`
+- **Schema, executed in PGlite.** The migration and seed run on real Postgres. RLS is on for all 7 tables. Nobody but the service role can read or
+  insert `package_orders`; unknown packages and a `paid` order without a payment id are rejected. `anon`
   cannot read guests or update payments. A host sees only their wedding's guests; a stranger sees none. Hosts
   can read but not write RSVPs and payments. DB-level checks: the headcount trigger, `paid` requires a payment
   id, and the token format.
@@ -107,8 +159,11 @@ scripts/check-sql.py -> OK supabase/migrations/20261227000000_init.sql (29 state
   Web-standard APIs (`Request`, `Response`, `crypto.subtle`), but runtime-specific differences are untested.
 - PGlite stands in for Supabase: the `auth` schema, roles and default grants are a minimal shim
   (`worker/test/fakes/supabase-shim.ts`), not the real Supabase platform.
-- The real `createRazorpayClient` is tested only against a fake `fetch`. Razorpay's live API, webhooks, refunds
-  and `payment.failed` handling are not covered, and no webhook endpoint exists.
+- The real `createRazorpayClient` is tested only against a fake `fetch`. Razorpay's live API and refunds are not
+  covered. The webhook is tested with self-made payloads shaped like Razorpay's documented events, not with
+  events recorded from Razorpay.
+- `web/js/pricing.js` (DOM wiring of `/pricing`) has no automated test, like `web/js/app.js`; the page was only
+  fetched with curl, not clicked through in a browser.
 - Event times in the Telugu locale show "AM/PM" as the browser's `te-IN` Intl data formats it. Couple names in
   Telugu come from i18n, not the database.
 - One earlier full run (during manual testing, while orphaned headless Edge processes were still running)
