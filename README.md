@@ -62,7 +62,7 @@ It prints the project page and two sample guest links:
 - `/?i=LkS9vQ2mXr7tPw4bYh1nZc8dFj3gKa6e` (Lakshmi Aunty & Family, up to 4 people, all three events)
 - `/?i=Rv5TqW8zNc2mHp7xLb4sYd9fGk1jVa3u` (Ravi Teja, 1 person, reception only)
 
-`npm start` runs the same server the Hugging Face Space uses (port 7860; Supabase when
+`npm start` runs the same server the Render web service uses (port 7860, or `$PORT`; Supabase when
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set, the in-memory demo otherwise). See
 [.env.example](.env.example).
 
@@ -81,17 +81,50 @@ See [TESTING.md](TESTING.md) for what each suite covers.
 
 - **Front end on GitHub Pages**: `.github/workflows/pages.yml` publishes `web/` on every push to `main`
   once the repository is public and Pages is set to "GitHub Actions".
-- **Backend on a Hugging Face Space** (optional, for real RSVPs): the `Dockerfile` runs
-  `server/node-server.mjs` on a free Docker Space; `.github/workflows/deploy-hf-space.yml` pushes it when
-  you add `HF_TOKEN` and `HF_SPACE`. Point the site at it with `apiBase` in `web/config.js`:
-
-  ```js
-  window.PELLIVERSE_CONFIG = { apiBase: "https://<user>-<space>.hf.space", demo: "auto", model: "claude-opus-5-6" };
-  ```
-
+- **Backend on Render** (optional, for real personal links and RSVPs): `render.yaml` runs the `Dockerfile`
+  (`server/node-server.mjs`) as a free Render web service. See the next section.
 - **Cloudflare Worker** (optional alternative): `wrangler.toml`.
 
 Step by step, with the free-plan caveats: [HOSTING.md](HOSTING.md).
+
+## Deploy the backend free on Render
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SurathDurgaprasad/pelliverse)
+
+The site on GitHub Pages works on its own as a demo. The backend is only needed for real guest links and
+RSVPs, and those also need a free Supabase database (its free plan needs no card).
+
+1. Sign up at [render.com](https://render.com) with your GitHub account. No card is needed.
+2. Press the button above, or in the Render dashboard choose **New > Blueprint**.
+3. Pick this repository (`SurathDurgaprasad/pelliverse`). Render reads `render.yaml`: one free Docker web
+   service named `pelliverse`, health check `/api/health`.
+4. Press **Apply**. The first build takes a few minutes. Then open
+   `https://pelliverse.onrender.com/api/health` (Render shows the exact address if the name was taken).
+5. Optional, for real RSVPs: in the service's **Environment** tab add `SUPABASE_URL` and
+   `SUPABASE_SERVICE_ROLE_KEY` (see [HOSTING.md](HOSTING.md)). Without them it runs the sample wedding in
+   memory. `ALLOWED_ORIGINS` is optional too; the default allows `https://surathdurgaprasad.github.io`.
+
+What the free plan means, as Render describes it (https://render.com/docs/free; limits can change):
+
+- The service goes to sleep after 15 minutes without visitors. The next visit wakes it, which takes about
+  a minute, so the first guest after a quiet spell waits a little.
+- Each Render workspace gets 750 free hours a month, shared by all its free services. A sleeping service
+  uses none.
+- There is no lasting disk: files are lost on every restart, redeploy or sleep. That is why real RSVPs go to
+  Supabase; in demo mode they reset.
+- With no payment method on the account, Render pauses (suspends) free services when the hours run out
+  instead of charging. **Don't add a payment method if you want it to stay free.**
+
+Point the GitHub Pages front end at the backend: set `apiBase` in `web/config.js` to the service's address
+and push to `main`. That push re-runs the **Deploy site to GitHub Pages** workflow (or run it from the
+Actions tab).
+
+```js
+window.PELLIVERSE_CONFIG = { apiBase: "https://pelliverse.onrender.com", demo: "auto", model: "claude-opus-5-6" };
+```
+
+The backend never sees a Claude key (`USE_SERVER_KEY` is `"0"` in `render.yaml`): the wording studio calls
+Anthropic from each visitor's browser with their own key.
 
 ## How it works
 
@@ -122,11 +155,11 @@ browser (web/)                          API (worker/src, same code on Node and C
 web/                static site (GitHub Pages): index.html, make.html, 404.html, config.js, css/, js/, test/
 worker/src/         API handler, validation, Supabase and in-memory stores, Cloudflare entry (index.ts)
 worker/test/        API, schema, RLS (PGlite), store and Node server tests
-server/             node-server.mjs: plain Node server for the Hugging Face Space and npm start
+server/             node-server.mjs: plain Node server for Render (Dockerfile) and npm start
 supabase/           migrations/ (schema + RLS) and seed.sql (made-up sample data)
 scripts/            dev server, NATIVE_REVIEW.md generator, SQL parse check
-hf-space/           README with the Space settings (copied over README.md when deploying)
-.github/workflows/  tests, GitHub Pages, Hugging Face Space deploy
+render.yaml         Render Blueprint: the free Docker web service for the API
+.github/workflows/  tests, GitHub Pages deploy
 ```
 
 ## Contributing

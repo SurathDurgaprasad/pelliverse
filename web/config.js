@@ -3,7 +3,7 @@ window.PELLIVERSE_CONFIG = {
   // Where the invitation API runs.
   //   ""  (default) = the same site. If no API answers there (for example on GitHub Pages), the
   //       invitation runs as a demo with the sample guests, and RSVPs stay in the visitor's browser.
-  //   "https://<user>-<space>.hf.space" = your free Hugging Face Space (see README, "Deploy for free").
+  //   "https://pelliverse.onrender.com" = your free Render web service (see README, "Deploy the backend free on Render").
   apiBase: "",
   // true = always run the browser demo, false = never (show an error if the API is down), "auto" = as above.
   demo: "auto",

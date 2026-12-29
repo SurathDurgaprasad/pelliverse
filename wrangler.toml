@@ -1,5 +1,5 @@
 # OPTIONAL: Cloudflare Worker for PelliVerse (free plan, no card needed). One Worker serves the static site
-# (web/) and the API. The recommended free setup is GitHub Pages + a Hugging Face Space (see README.md);
+# (web/) and the API. The recommended free setup is GitHub Pages + a free Render web service (see README.md);
 # use this only if you prefer Cloudflare. The repo never runs `wrangler deploy`; you do.
 # Secrets are set with `npx wrangler@4 secret put <NAME>` or in the Cloudflare dashboard.
 name = "pelliverse"
