@@ -1,171 +1,140 @@
-# pelliverse
+# PelliVerse
 
-A Telugu + English wedding invitation website for a **made-up couple**, Sravya & Kiran (13 February 2027,
-Rajahmundry: fictional venue, people and phone numbers).
+**A free, open-source wedding invitation website in Telugu and English that guests open from WhatsApp.**
 
-- **Static front end** (`web/`, plain HTML/CSS/ES modules, no build step). Telugu/English toggle, event
-  schedule (Haldi, Pelli, Reception), venue, RSVP, and a gift option. The invitation opens with carved temple
-  doors swinging apart onto gold light and falling petals (artwork drawn in code in `web/js/art.js`), and shows
-  a live countdown and an Add to Google Calendar link.
-- **Personal guest links** `/i/<token>`: each guest has an unguessable 32-character token (192 random bits).
-  The page shows their name and **only the events they are invited to**.
-- **RSVP**: attending yes/no, headcount (capped at the guest's `allowed_count`), meal preference, message.
-  Validated in the browser **and** again on the server, with a database trigger and constraints as a third layer.
-- **API** as a Cloudflare Worker in TypeScript (`worker/`, `wrangler.toml`).
-- **Supabase** schema with row level security (`supabase/migrations`, `supabase/seed.sql`).
-- **Razorpay gifts**: the server creates the order and verifies the payment signature server-side. Only a
-  verified payment is marked paid.
-- **Packages and ordering** (`/pricing`, carried over from the cloud build): four invitation packages
-  (Basic ₹699, Premium ₹1,499, Cinematic ₹2,999, Luxury ₹4,999). Prices are set by the server
-  (`worker/src/packages.ts`); the couple pays once through Razorpay.
-- **Razorpay webhook** confirms package orders and gifts server-to-server (backs up the browser's verify call),
-  **admin order list** behind a bearer token, and **`/api/health`**.
+<!-- Add a screenshot here: docs/screenshot.png (the temple doors opening, and the invitation on a phone). -->
 
-> **Telugu text needs native-speaker review.** All 83 Telugu strings were written by a non-native (AI-assisted)
-> author. They are listed in [NATIVE_REVIEW.md](NATIVE_REVIEW.md) with the status *needs native-speaker review*.
-> All Telugu lives in `web/js/i18n.js`. There is no Hindi or Tamil text.
+**Live demo:** coming soon (link placeholder)
 
-## Setup
+Carved temple doors swing open in gold light onto the invitation: the couple under a mandapam, a live
+countdown, the schedule of ceremonies, the venue with directions and a calendar link, and an RSVP form.
+Every guest gets a personal link that greets them by name and shows only the events they are invited to.
+A wording studio writes the Telugu and English invitation text, with your own Claude API key or a built-in
+template. Nothing in it asks anyone for money.
 
-Requirements: Node 24 (tested on 24.15.0; Node 22.18+ also strips TypeScript types, which the dev server
-needs). Python 3 is optional and only used for the SQL parse check. Everything installs locally; nothing is
-installed globally. Commands are the same in PowerShell, bash and zsh unless shown separately.
+The sample couple, Sravya and Kiran (13 February 2027, Rajahmundry), and every name, place and phone
+number in the demo are made up.
 
-```sh
-npm install
-npm test             # full test suite (vitest)
-npm run typecheck    # tsc for the Worker source and the tests
-```
+## Features
 
-Optional SQL syntax check with the real PostgreSQL parser:
+- **Telugu and English**, switched with one tap. All Telugu lives in `web/js/i18n.js`.
+- **The opening**: temple doors, gold light and falling petals, drawn in code (`web/js/art.js`); reduced
+  motion is respected.
+- **Personal guest links** `?i=<token>`: an unguessable 32-character token (192 random bits) per guest.
+- **RSVP**: attending yes or no, head count capped at the guest's allowed count, meal preference and a
+  blessing for the couple. Checked in the browser, again on the server, and by database constraints.
+- **Blessings, not gifts**: the invitation asks for a few words in the RSVP, never for payment.
+- **Wording studio** (`make.html`): invitation card text in Telugu and English plus a WhatsApp message,
+  written by Claude with your key, or from the template without one.
+- **Runs as a static site** on GitHub Pages. With no server it runs as a demo on the sample guests, and RSVPs
+  stay in the visitor's browser. Add the free backend for real RSVPs.
 
-```powershell
-# Windows (PowerShell)
-python -m venv .venv
-.venv\Scripts\python -m pip install pglast
-.venv\Scripts\python -I scripts/check-sql.py
-```
+## Bring your own Claude key
 
-```sh
-# Linux / macOS
-python3 -m venv .venv
-.venv/bin/python -m pip install pglast
-.venv/bin/python -I scripts/check-sql.py
-```
+Only the wording studio uses AI. Open **make.html > Your Claude API key**, paste a key from
+https://platform.claude.com/settings/keys and press **Save key**.
 
-## Usage (local, fully offline-capable)
+- The key stays in your browser: in `sessionStorage` (gone when the tab closes) unless you tick
+  **Remember on this device**, which uses `localStorage`. **Remove key** deletes it from both.
+- It is sent only with your own wording requests, straight from your browser to Anthropic's API through the
+  official SDK (`@anthropic-ai/sdk`, loaded as an ES module from esm.sh with `dangerouslyAllowBrowser`).
+  It never goes to a PelliVerse server, a log or a URL. The PelliVerse API has no AI step and never receives it.
+- Usage is billed to **your own Anthropic account**.
+- The model is `claude-opus-5-6` by default; change `model` in `web/config.js`.
+- Without a key the studio works in **template mode** and says so on the page.
 
-```powershell
-npm run dev                  # http://localhost:8787
-$env:OFFLINE=1; npm run dev  # PowerShell: same, but skips loading Google Fonts
-```
+Claude's Telugu, like all Telugu in this project, should be read by a native speaker before you send it.
+
+## Run it locally
+
+Needs Node.js 22.18 or newer (it runs the TypeScript in `worker/` directly) and Git. Nothing to install.
 
 ```sh
-OFFLINE=1 npm run dev        # Linux / macOS equivalent
+git clone https://github.com/SurathDurgaprasad/pelliverse.git
+cd pelliverse
+npm run dev                   # http://localhost:8787
+OFFLINE=1 npm run dev         # same, without loading Google Fonts (PowerShell: $env:OFFLINE=1; npm run dev)
 ```
 
-The dev server (`scripts/dev-server.mjs`) serves `web/` and runs the real Worker request handler in-process
-against an **in-memory fake database** and a **fake Razorpay client**. It never calls Supabase or Razorpay.
-It prints the packages page (`/pricing`) and two sample guest links:
+The dev server serves `web/` and runs the real API handler against an in-memory copy of the sample wedding.
+It prints the project page and two sample guest links:
 
-- `/i/LkS9vQ2mXr7tPw4bYh1nZc8dFj3gKa6e` (Lakshmi Aunty & Family, up to 4 people, all three events)
-- `/i/Rv5TqW8zNc2mHp7xLb4sYd9fGk1jVa3u` (Ravi Teja, 1 person, reception only)
+- `/?i=LkS9vQ2mXr7tPw4bYh1nZc8dFj3gKa6e` (Lakshmi Aunty & Family, up to 4 people, all three events)
+- `/?i=Rv5TqW8zNc2mHp7xLb4sYd9fGk1jVa3u` (Ravi Teja, 1 person, reception only)
 
-"Send gift" opens a **mock** checkout (a browser confirm dialog). The dev server signs the mock payment with a
-throwaway secret that is generated fresh on every start. Add `?tamper=1` to a guest link to simulate a forged
-signature; the server then rejects it and the payment stays unpaid. The `/pricing` order form uses the same mock
-checkout. Stop the server with Ctrl+C.
+`npm start` runs the same server the Hugging Face Space uses (port 7860; Supabase when
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set, the in-memory demo otherwise). See
+[.env.example](.env.example).
 
-## Environment variables
+## Run the tests
 
-Secrets come from the environment only. See [.env.example](.env.example) (placeholders only).
-
-| Variable | Where | Purpose |
-|---|---|---|
-| `SUPABASE_URL` | Worker secret | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Worker secret | Service-role key, used **only** inside the Worker (bypasses RLS) |
-| `RAZORPAY_KEY_ID` | Worker secret | Public key id, returned to the browser to open checkout |
-| `RAZORPAY_KEY_SECRET` | Worker secret | Used for order creation and HMAC signature verification. Never sent to the browser |
-| `RAZORPAY_WEBHOOK_SECRET` | Worker secret | Verifies `X-Razorpay-Signature` on `/api/razorpay/webhook` |
-| `ADMIN_TOKEN` | Worker secret | Bearer token (24+ characters) for `GET /api/admin/orders` |
-| `ALLOWED_ORIGINS` | `wrangler.toml` `[vars]` | Comma-separated browser origins allowed by CORS. POSTs that carry any other `Origin` get 403, so include the live site's origin |
-
-If the Supabase variables are missing, the Worker answers `503 database_not_configured`. If the Razorpay
-variables are missing, gift and order endpoints answer `503 payments_not_configured`; without the webhook secret
-the webhook answers `503 webhook_not_configured`; without an `ADMIN_TOKEN` of 24+ characters admin calls get 401.
-In every case it fails closed: nothing is ever marked paid without the secret. `/api/health` still answers
-(booleans only) so a fresh deploy can be checked.
-
-## Architecture
-
-```
-browser (web/)                      Cloudflare Worker (worker/src)                Supabase (Postgres + RLS)
- index.html + js modules  --fetch-->  index.ts  (wires real deps from env)
-  i18n.js   te/en strings             app.ts    router + handlers  --DataStore-->  supabase-store.ts (PostgREST)
-  router.js /i/<token>                validation.ts (server rules)                 weddings, guests, events,
-  rsvp-form.js client rules           razorpay.ts  HMAC verify + order client      guest_events, rsvps,
-  gift.js   gift flow                 packages.ts  server price list               gift_payments, package_orders
-  checkout.js Razorpay loader         token.ts     guest token generator
- pricing.html + pricing.js                          |
-  order.js  package order flow                      +--RazorpayClient--> api.razorpay.com (production only)
-  packages.js prices shown
+```sh
+npm install           # vitest, TypeScript and PGlite (dev dependencies only)
+npm test              # all suites; no network calls
+npm run typecheck
+npm run check:sql     # optional: real PostgreSQL parser over the SQL (needs: pip install pglast)
 ```
 
-- **Dependency injection.** `createApp({ store, razorpay, env })` takes a `DataStore` (`worker/src/data.ts`)
-  and a `RazorpayClient`. Production passes `SupabaseStore` and `createRazorpayClient`. Tests and the dev server
-  pass `MemoryStore` and `FakeRazorpay` from `worker/test/fakes/`.
-- **Routes**
-  - `GET /api/invite/:token` returns the guest's name, allowed count, their events and any existing RSVP.
-    It never returns the token or internal ids. A malformed token gets a 404 without touching the database.
-  - `POST /api/rsvp` takes `{ token, attending, headcount, meal, message }` and upserts one RSVP per guest.
-  - `POST /api/gift/order` takes `{ token, amount }` (whole rupees, 101 to 100000). It creates the Razorpay order,
-    stores a `created` row and returns `{ order_id, amount_paise, currency, key_id }`.
-  - `POST /api/gift/verify` takes `{ razorpay_order_id, razorpay_payment_id, razorpay_signature }`. The server
-    looks up the order *it* created, then computes HMAC-SHA256 of `order_id|payment_id` with
-    `RAZORPAY_KEY_SECRET` and compares it in constant time. Only a match marks the row `paid`. Any
-    `status`/`verified` fields sent by the client are ignored. Repeating the call with the same payment is
-    idempotent; a second, different payment returns 409.
-  - `POST /api/order` takes `{ package, name, phone, email?, wedding_date?, note? }`, looks the price up in
-    `worker/src/packages.ts` (any amount sent by the browser is ignored), creates the Razorpay order and stores a
-    `created` row in `package_orders`. `POST /api/order/verify` works exactly like the gift verify.
-  - `POST /api/razorpay/webhook` (server to server). Checks HMAC-SHA256 of the raw body with
-    `RAZORPAY_WEBHOOK_SECRET` (401 on mismatch). `order.paid` / `payment.captured` mark the package order or gift
-    paid when the paid amount covers it; `payment.failed` marks a still-`created` package order `failed`.
-  - `GET /api/admin/orders?status=created|paid|failed&limit=1..200` with `Authorization: Bearer <ADMIN_TOKEN>`,
-    newest first.
-  - `GET /api/health` returns `{ ok, database, payments, webhook }` as booleans.
-  - All browser POSTs must be `application/json` (415 otherwise) and, when they carry an `Origin`, come from
-    `ALLOWED_ORIGINS` (403 otherwise). This blocks cross-site form posts.
-- **Database access model.** RLS is enabled on all seven tables. `package_orders` (customer phones and
-  emails) has no policies and no grants for `anon` or `authenticated`: only the Worker reads or writes it. The `anon` role has no privileges at all, so
-  browsers cannot read tokens or write payments. Authenticated hosts (`weddings.owner_id = auth.uid()`) can
-  manage their guests and events and **read** RSVPs and payments. Only the Worker's service role writes RSVPs
-  and payments. A trigger enforces `headcount <= allowed_count`, and check constraints make `paid` require a
-  payment id.
-- **Hosting.** One Cloudflare Worker serves `web/` as static assets and runs only for `/api/*`
-  (`wrangler.toml`). `web/_redirects` maps `/i/*` to `index.html` and works on Workers static assets and on
-  Cloudflare Pages. If the site and API ever live on different origins, set `<meta name="pelliverse-api">` in
-  `index.html` and `pricing.html` to the Worker URL.
+See [TESTING.md](TESTING.md) for what each suite covers.
 
-## Deploying (owner action, not done here)
+## Deploy for free
 
-This repo never ran `wrangler login` or `wrangler deploy`, and no Supabase project or Razorpay account was
-created. [HOSTING-PLAN.md](HOSTING-PLAN.md) has the stack, costs, accounts and the step-by-step deploy.
-In short, the owner would:
+- **Front end on GitHub Pages**: `.github/workflows/pages.yml` publishes `web/` on every push to `main`
+  once the repository is public and Pages is set to "GitHub Actions".
+- **Backend on a Hugging Face Space** (optional, for real RSVPs): the `Dockerfile` runs
+  `server/node-server.mjs` on a free Docker Space; `.github/workflows/deploy-hf-space.yml` pushes it when
+  you add `HF_TOKEN` and `HF_SPACE`. Point the site at it with `apiBase` in `web/config.js`:
 
-1. Create a Supabase project and apply `supabase/migrations/*.sql` in order (`seed.sql` only for a demo).
-2. Set the secrets above with `npx wrangler@4 secret put <NAME>` (Wrangler is not a dependency here), add the live
-   origin to `ALLOWED_ORIGINS`, then `npx wrangler@4 deploy`.
-3. Point the Razorpay webhook at `/api/razorpay/webhook`.
-4. Replace the sample guest tokens with fresh ones from `generateGuestToken()` (`worker/src/token.ts`).
-5. Have the Telugu strings in NATIVE_REVIEW.md reviewed by a native speaker.
+  ```js
+  window.PELLIVERSE_CONFIG = { apiBase: "https://<user>-<space>.hf.space", demo: "auto", model: "claude-opus-5-6" };
+  ```
 
-## Not carried over from the cloud build
+- **Cloudflare Worker** (optional alternative): `wrangler.toml`.
 
-The cloud build (`main` history) also had a self-serve **studio** (live phone preview, three animated opening
-templates, QR code) that **published each couple's invitation to R2**, with HMAC name-based guest links and
-admin endpoints to create and publish couples. That is a second, different way to store and render invitations
-than this codebase's Supabase guests/events model, so it was not merged in. Porting it means adding a host
-editor for weddings, events and guests on top of `DataStore`; it is listed as an open item.
+Step by step, with the free-plan caveats: [HOSTING.md](HOSTING.md).
 
-See [TESTING.md](TESTING.md) for test coverage and known gaps.
+## How it works
+
+```
+browser (web/)                          API (worker/src, same code on Node and Cloudflare)   Supabase (Postgres + RLS)
+ index.html  invitation + RSVP  --fetch-->  app.ts  GET /api/invite/:token, POST /api/rsvp  --> weddings, guests, events,
+  api.js     server or browser demo          validation.ts  server rules                        guest_events, rsvps
+  demo-api.js sample guests in the browser   supabase-store.ts / memory-store.ts
+ make.html   project page + wording studio
+  wording.js  template, or Claude via @anthropic-ai/sdk  -->  api.anthropic.com (visitor's own key)
+  claude-key.js key in session/localStorage
+```
+
+- `createApp({ store, env })` takes a `DataStore`: `SupabaseStore` in production, `MemoryStore` for the
+  demo, the dev server and the tests.
+- `GET /api/invite/:token` returns the guest's name, allowed count, their events and any existing RSVP,
+  never the token or internal ids. `POST /api/rsvp` upserts one RSVP per guest. `GET /api/health` returns
+  booleans only.
+- Browser POSTs must be `application/json` and come from `ALLOWED_ORIGINS` (default for the Node server:
+  `https://surathdurgaprasad.github.io` and localhost).
+- Row level security is on for every table; the `anon` role has no privileges. Wedding hosts
+  (`weddings.owner_id = auth.uid()`) can manage their guests and events and read RSVPs; only the API's
+  service role writes RSVPs. A trigger enforces `headcount <= allowed_count`.
+
+## Project structure
+
+```
+web/                static site (GitHub Pages): index.html, make.html, 404.html, config.js, css/, js/, test/
+worker/src/         API handler, validation, Supabase and in-memory stores, Cloudflare entry (index.ts)
+worker/test/        API, schema, RLS (PGlite), store and Node server tests
+server/             node-server.mjs: plain Node server for the Hugging Face Space and npm start
+supabase/           migrations/ (schema + RLS) and seed.sql (made-up sample data)
+scripts/            dev server, NATIVE_REVIEW.md generator, SQL parse check
+hf-space/           README with the Space settings (copied over README.md when deploying)
+.github/workflows/  tests, GitHub Pages, Hugging Face Space deploy
+```
+
+## Contributing
+
+Pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). The most useful help is a native
+Telugu speaker's review: all 78 Telugu strings are listed in [NATIVE_REVIEW.md](NATIVE_REVIEW.md) with the
+status *needs native-speaker review*.
+
+## Licence
+
+[MIT](LICENSE). Copyright (c) 2026 Surath Durgaprasad.
