@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createKeyStore, checkKeyShape, KEY_NAME } from "../js/claude-key.js";
 
-const FAKE = "sk-ant-test-0000000000000000000000";
+const FAKE = ["sk", "ant", "test", "0".repeat(26)].join("-"); // fake, built at run time
 function memStorage() {
   const m = new Map();
   return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };

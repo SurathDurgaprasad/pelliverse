@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { validateDetails, templateWording, buildPrompt, parseWording, writeWithClaude, explainError, SDK_URL, DEFAULT_MODEL } from "../js/wording.js";
 import { STRINGS } from "../js/i18n.js";
 
-const KEY = "sk-ant-test-1111111111111111111111";
+const KEY = ["sk", "ant", "test", "1".repeat(26)].join("-"); // fake, built at run time
 const DETAILS = { bride: "Sravya", groom: "Kiran", date: "2027-02-13", time: "7:12 am", venue: "Kalyani Gardens, Rajahmundry", tone: "warm", languages: "te-en", notes: "" };
 const ANSWER = "## Telugu\nపెద్దల ఆశీస్సులతో\n## English\nWith the blessings of our elders\n## WhatsApp\nNamaskaram! [guest link]";
 
