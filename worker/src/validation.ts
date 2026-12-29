@@ -109,18 +109,24 @@ export function validatePackageOrder(
 
   if (!isPackageId(b.package)) errors.package = "invalid";
 
+  let customerName = "";
   const name = optionalText(b.name, ORDER_NAME_MAX, true);
   if (!name.ok) errors.name = name.error;
   else if (!name.value) errors.name = "required";
+  else customerName = name.value;
 
+  let phoneValue = "";
   const phone = optionalText(b.phone, 20, true);
   if (!phone.ok) errors.phone = phone.error;
   else if (!phone.value) errors.phone = "required";
   else if (!/^\+?[0-9 ()-]{6,20}$/.test(phone.value) || (phone.value.match(/\d/g) ?? []).length < 6) errors.phone = "invalid";
+  else phoneValue = phone.value;
 
+  let emailValue: string | null = null;
   const email = optionalText(b.email, ORDER_EMAIL_MAX, true);
   if (!email.ok) errors.email = email.error;
   else if (email.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value)) errors.email = "invalid";
+  else emailValue = email.value;
 
   let weddingDate: string | null = null;
   if (b.wedding_date !== undefined && b.wedding_date !== null && b.wedding_date !== "") {
@@ -128,19 +134,14 @@ export function validatePackageOrder(
     else errors.wedding_date = "invalid";
   }
 
+  let noteValue: string | null = null;
   const note = optionalText(b.note, ORDER_NOTE_MAX, false);
   if (!note.ok) errors.note = note.error;
+  else noteValue = note.value;
 
-  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  if (Object.keys(errors).length > 0 || !isPackageId(b.package)) return { ok: false, errors };
   return {
     ok: true,
-    value: {
-      package: b.package as PackageId,
-      customer_name: (name as { value: string }).value,
-      phone: (phone as { value: string }).value,
-      email: (email as { value: string | null }).value,
-      wedding_date: weddingDate,
-      note: (note as { value: string | null }).value,
-    },
+    value: { package: b.package, customer_name: customerName, phone: phoneValue, email: emailValue, wedding_date: weddingDate, note: noteValue },
   };
 }
