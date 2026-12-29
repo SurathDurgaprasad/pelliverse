@@ -8,7 +8,7 @@ The only file with Telugu text is `web/js/i18n.js` (the `te` dictionary); `index
 contain none (a test enforces this for `index.html`). This file is generated: run `npm run native-review` after editing strings.
 There is no Hindi or Tamil text in the project.
 
-Total strings: 83
+Total strings: 78
 
 | File | Key | Telugu text | Intended English meaning | Status |
 |---|---|---|---|---|
@@ -68,19 +68,15 @@ Total strings: 83
 | web/js/i18n.js | `err.message` | సందేశం 500 అక్షరాలలోపు ఉండాలి. | Keep the message under 500 characters. | needs native-speaker review |
 | web/js/i18n.js | `err.network` | సర్వర్‌ను చేరుకోలేకపోయాం. మీ కనెక్షన్ చూసి మళ్లీ పంపండి. | Couldn't reach the server. Check your connection and send again. | needs native-speaker review |
 | web/js/i18n.js | `err.server` | సర్వర్ దీనిని అంగీకరించలేదు. వివరాలు చూసి మళ్లీ పంపండి. | The server didn't accept this. Check the fields and send again. | needs native-speaker review |
-| web/js/i18n.js | `gift.title` | ఆశీర్వాదాలు, కానుకలు | Blessings and gifts | needs native-speaker review |
-| web/js/i18n.js | `gift.intro` | మీ రాకే మాకు కానుక. అయినా ఏదైనా పంపాలనుకుంటే, ఇక్కడ రేజర్‌పే ద్వారా పంపవచ్చు. | Your presence is the gift. If you'd still like to send something, you can do it here through Razorpay. | needs native-speaker review |
-| web/js/i18n.js | `gift.public_note` | మీ వ్యక్తిగత ఆహ్వాన లింక్ నుండి కానుకలు పంపవచ్చు. | Gifts can be sent from your personal invitation link. | needs native-speaker review |
-| web/js/i18n.js | `gift.amount` | మొత్తం (రూపాయలలో) | Amount in rupees | needs native-speaker review |
-| web/js/i18n.js | `gift.range` | ₹101 నుండి ₹1,00,000 వరకు | ₹101 to ₹1,00,000 | needs native-speaker review |
-| web/js/i18n.js | `gift.submit` | కానుక పంపండి | Send gift | needs native-speaker review |
-| web/js/i18n.js | `gift.processing` | చెల్లింపు కోసం వేచి ఉన్నాం… | Waiting for the payment… | needs native-speaker review |
-| web/js/i18n.js | `gift.paid` | కానుక అందింది, నిర్ధారించబడింది. ధన్యవాదాలు! | Gift received and confirmed. Thank you! | needs native-speaker review |
-| web/js/i18n.js | `gift.cancelled` | చెల్లింపు రద్దయింది. ఏమీ వసూలు కాలేదు. | Payment cancelled. Nothing was charged. | needs native-speaker review |
-| web/js/i18n.js | `gift.err_amount` | ₹101 నుండి ₹1,00,000 మధ్య పూర్తి మొత్తం ఇవ్వండి. | Enter a whole amount between ₹101 and ₹1,00,000. | needs native-speaker review |
-| web/js/i18n.js | `gift.err_order` | చెల్లింపు ప్రారంభించలేకపోయాం. ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి. | Couldn't start the payment. Try again in a minute. | needs native-speaker review |
-| web/js/i18n.js | `gift.err_unavailable` | ఆన్‌లైన్ కానుకలు ఇంకా అందుబాటులో లేవు. | Online gifts aren't switched on yet. | needs native-speaker review |
-| web/js/i18n.js | `gift.err_verify` | ఈ చెల్లింపును నిర్ధారించలేకపోయాం, కాబట్టి అది అందినట్లు నమోదు కాలేదు. మీ ఖాతా నుండి డబ్బు పోయి ఉంటే, మీ పేమెంట్ ఐడీని కుటుంబానికి పంపండి. | We couldn't confirm this payment, so it isn't marked as received. If you were charged, send the family your payment ID. | needs native-speaker review |
+| web/js/i18n.js | `blessing.title` | ఆశీర్వాదాలు | Blessings | needs native-speaker review |
+| web/js/i18n.js | `blessing.intro` | మీ రాకే మాకు పెద్ద కానుక, కాబట్టి దయచేసి బహుమతులు వద్దు. వధూవరులకు మీ ఆశీర్వాదమే చాలు. | Your presence is our gift, so please, no presents. A few words of blessing for the couple mean the most. | needs native-speaker review |
+| web/js/i18n.js | `blessing.public` | మీ వ్యక్తిగత ఆహ్వాన లింక్ నుండి మీ ఆశీర్వాదం రాయవచ్చు. | You can write your blessing from your personal invitation link. | needs native-speaker review |
+| web/js/i18n.js | `blessing.cta` | ఆశీర్వాదం రాయండి | Write a blessing | needs native-speaker review |
+| web/js/i18n.js | `demo.note` | ఇది డెమో: ఈ పేజీకి సర్వర్ లేదు, కాబట్టి RSVP లు ఈ బ్రౌజర్‌లో మాత్రమే సేవ్ అవుతాయి. | Demo copy: this page has no server, so RSVPs are saved only in this browser. | needs native-speaker review |
+| web/js/i18n.js | `demo.try` | ఒక నమూనా అతిథి లింక్ ప్రయత్నించండి: | Try a sample guest link: | needs native-speaker review |
+| web/js/i18n.js | `footer.made` | PelliVerse తో తయారైంది: ఉచితం, ఓపెన్ సోర్స్ | Made with PelliVerse: free and open source | needs native-speaker review |
+| web/js/i18n.js | `tpl.muhurtham` | ముహూర్తం: {time} | Muhurtham: {time} | needs native-speaker review |
+| web/js/i18n.js | `tpl.whatsapp` | నమస్కారం! {bride}, {groom} ల వివాహం {date} న {venue} లో జరుగుతుంది. కార్యక్రమాల వివరాలు, RSVP కోసం మీ ఆహ్వానం: {link} | Namaskaram! {bride} and {groom} are getting married on {date} at {venue}. Your invitation, with the schedule and RSVP: {link} | needs native-speaker review |
 | web/js/i18n.js | `footer.contact` | సందేహాలు ఉంటే స్రవ్య కజిన్ హర్షకు +91 90000 00010 నంబరులో ఫోన్ చేయండి. | Questions? Call Sravya's cousin Harsha on +91 90000 00010. | needs native-speaker review |
 | web/js/i18n.js | `footer.note` | డెమో సైట్ కోసం కల్పిత జంట. పేర్లు, ప్రదేశాలు, నంబర్లు అన్నీ కల్పితం. | A made-up couple for a demo site. Names, places and numbers are fictional. | needs native-speaker review |
 | web/js/i18n.js | `nav.skip` | ఆహ్వానానికి వెళ్ళండి | Skip to the invitation | needs native-speaker review |
@@ -94,4 +90,3 @@ Total strings: 83
 | web/js/i18n.js | `venue.calendar` | గూగుల్ క్యాలెండర్‌లో చేర్చండి | Add to Google Calendar | needs native-speaker review |
 | web/js/i18n.js | `rsvp.fewer` | ఒకరు తక్కువ | One person fewer | needs native-speaker review |
 | web/js/i18n.js | `rsvp.more` | ఒకరు ఎక్కువ | One person more | needs native-speaker review |
-| web/js/i18n.js | `gift.presets` | మొత్తం ఎంచుకోండి | Pick an amount | needs native-speaker review |

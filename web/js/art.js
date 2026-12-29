@@ -1,4 +1,4 @@
-// Original SVG artwork and the petal fall, shared by the invitation (index.html) and /pricing.
+// Original SVG artwork and the petal fall, shared by the invitation (index.html) and make.html.
 // Colours of the "gopuram" look: maroon temple doors, gold studs, mango leaves and marigolds.
 export const LOOK = {
   bg: "#5c0f1c",

@@ -4,19 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sravya &amp; Kiran</title>
-  <meta name="claude:search" content="A Telugu and English wedding invitation website for a made-up couple, Sravya and Kiran. Carved maroon temple doors open in gold light and falling petals onto the invitation: an illustrated couple under a mandapam, a live countdown, the schedule of ceremonies, venue with directions and a calendar link, RSVP and gifts from each guest's personal link." />
+  <meta name="claude:search" content="A Telugu and English wedding invitation website for a made-up couple, Sravya and Kiran. Carved maroon temple doors open in gold light and falling petals onto the invitation: an illustrated couple under a mandapam, a live countdown, the schedule of ceremonies, venue with directions and a calendar link, and RSVP with a blessing for the couple from each guest's personal link." />
   <meta name="robots" content="noindex" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#5c0f1c" />
-  <!-- API base URL ("" = same origin). Set to the Worker URL when hosting the site separately. -->
-  <meta name="pelliverse-api" content="" />
-  <!-- Razorpay checkout script. The local dev server swaps this for a mock. -->
-  <meta name="pelliverse-checkout" content="https://checkout.razorpay.com/v1/checkout.js" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Guntur:wght@400;500;600&family=Tiro+Telugu&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css" />
-  <script type="module" src="/js/app.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Site settings (API address, demo mode). Edit config.js; no build step. -->
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
 </head>
 <body class="invite-page">
   <a class="skip" href="#main" data-skip data-i18n="nav.skip">Skip to the invitation</a>
@@ -119,6 +117,12 @@
     <section class="block" aria-labelledby="rsvp-h">
       <h2 id="rsvp-h" data-i18n="rsvp.title">RSVP</h2>
       <p class="lede" id="rsvp-public" data-i18n="rsvp.public_note">Please RSVP from your personal link.</p>
+      <div class="demo-note" id="demo-note" hidden>
+        <p data-i18n="demo.note">Demo copy: RSVPs are saved only in this browser.</p>
+        <p class="demo-links" id="demo-links" hidden><span data-i18n="demo.try">Try a sample guest link:</span>
+          <a href="?i=LkS9vQ2mXr7tPw4bYh1nZc8dFj3gKa6e">Lakshmi Aunty &amp; Family</a>
+          <a href="?i=Rv5TqW8zNc2mHp7xLb4sYd9fGk1jVa3u">Ravi Teja</a></p>
+      </div>
 
       <form id="rsvp-form" class="panel" novalidate hidden>
         <p class="note" id="rsvp-update" data-i18n="rsvp.update_note" hidden>You've already replied.</p>
@@ -166,31 +170,19 @@
       </form>
     </section>
 
-    <section class="block" aria-labelledby="gift-h">
-      <h2 id="gift-h" data-i18n="gift.title">Blessings and gifts</h2>
-      <p data-i18n="gift.intro">Your presence is the gift.</p>
-      <p class="lede" id="gift-public" data-i18n="gift.public_note">Gifts can be sent from your personal invitation link.</p>
-      <form id="gift-form" class="panel" novalidate hidden>
-        <div class="presets" role="group" data-i18n-aria="gift.presets" aria-label="Pick an amount">
-          <button type="button" class="preset" data-amount="516" aria-pressed="false">₹516</button>
-          <button type="button" class="preset" data-amount="1116" aria-pressed="true">₹1,116</button>
-          <button type="button" class="preset" data-amount="2116" aria-pressed="false">₹2,116</button>
-          <button type="button" class="preset" data-amount="5116" aria-pressed="false">₹5,116</button>
-        </div>
-        <div class="field">
-          <label for="gift-amount" data-i18n="gift.amount">Amount in rupees</label>
-          <div class="rupee"><span aria-hidden="true">₹</span><input id="gift-amount" name="amount" type="number" inputmode="numeric" min="101" max="100000" step="1" value="1116" aria-describedby="gift-range" /></div>
-          <p class="hint" id="gift-range" data-i18n="gift.range">₹101 to ₹1,00,000</p>
-        </div>
-        <button type="submit" class="btn line wide" id="gift-submit" data-i18n="gift.submit">Send gift</button>
-        <p class="status" id="gift-status" role="status"></p>
-      </form>
+    <section class="block blessings" aria-labelledby="bless-h">
+      <svg class="kalasam" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 6c3 4 7 5 7 10a7 7 0 0 1-14 0c0-5 4-6 7-10z" fill="#3f8a3a" /><path d="M20 24h24l-3 6H23z" fill="#f2b51d" /><path d="M16 30h32q3 22-16 28Q13 52 16 30z" fill="#f2b51d" /><path d="M18 40h28M20 48h24" stroke="#7a1426" stroke-width="2.5" /><circle cx="32" cy="44" r="3.5" fill="#c2183a" /></svg>
+      <h2 id="bless-h" data-i18n="blessing.title">Blessings</h2>
+      <p data-i18n="blessing.intro">Your presence is our gift, so please, no presents.</p>
+      <p class="lede" id="bless-public" data-i18n="blessing.public">You can write your blessing from your personal invitation link.</p>
+      <p class="actions" id="bless-guest" hidden><a class="btn line" href="#message" id="bless-cta" data-i18n="blessing.cta">Write a blessing</a></p>
     </section>
   </main>
 
   <footer class="foot">
     <p data-i18n="footer.contact">Questions? Call +91 90000 00010.</p>
     <p class="small" data-i18n="footer.note">A made-up couple for a demo site.</p>
+    <p class="small made"><a href="make.html" data-i18n="footer.made">Made with PelliVerse: free and open source</a></p>
   </footer>
 
   <canvas class="petals" id="petals" aria-hidden="true"></canvas>
