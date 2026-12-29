@@ -6,7 +6,7 @@ import { MemoryStore, sampleFixture, TOKENS } from "../worker/src/memory-store.t
 
 const PORT = Number(process.env.PORT ?? 8787);
 const ORIGIN = `http://localhost:${PORT}`;
-const app = createApp({ store: new MemoryStore(sampleFixture()), env: { ALLOWED_ORIGINS: `${ORIGIN},http://127.0.0.1:${PORT}` } });
+const app = createApp({ store: new MemoryStore(sampleFixture()), env: { ALLOWED_ORIGINS: `${ORIGIN},http://127.0.0.1:${PORT}` }, databaseConfigured: false });
 
 createNodeServer({ app, offline: Boolean(process.env.OFFLINE) }).listen(PORT, () => {
   console.log(`pelliverse dev server on ${ORIGIN} (in-memory sample data)`);

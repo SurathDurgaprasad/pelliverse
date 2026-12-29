@@ -45,7 +45,7 @@ export function appFromEnv(env = process.env) {
   const store = supabase
     ? new SupabaseStore({ url: env.SUPABASE_URL, serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY, fetch: fetch.bind(globalThis) })
     : new MemoryStore(sampleFixture());
-  return { app: createApp({ store, env: { ALLOWED_ORIGINS: origins } }), mode: supabase ? "supabase" : "demo" };
+  return { app: createApp({ store, env: { ALLOWED_ORIGINS: origins }, databaseConfigured: supabase }), mode: supabase ? "supabase" : "demo" };
 }
 
 async function toWebRequest(req, origin) {

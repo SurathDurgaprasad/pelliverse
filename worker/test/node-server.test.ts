@@ -22,7 +22,7 @@ afterAll(async () => {
 describe("Node server (Hugging Face Space and npm start)", () => {
   it("runs in demo mode without Supabase and answers health", async () => {
     const res = await fetch(`${base}/api/health`);
-    expect(await res.json()).toEqual({ ok: true, database: true });
+    expect(await res.json()).toEqual({ ok: true, database: false });
   });
 
   it("serves the sample guest from memory and accepts an RSVP from the GitHub Pages origin", async () => {
