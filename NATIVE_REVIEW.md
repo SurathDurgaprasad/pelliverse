@@ -8,7 +8,7 @@ The only file with Telugu text is `web/js/i18n.js` (the `te` dictionary); `index
 contain none (a test enforces this for `index.html`). This file is generated: run `npm run native-review` after editing strings.
 There is no Hindi or Tamil text in the project.
 
-Total strings: 71
+Total strings: 83
 
 | File | Key | Telugu text | Intended English meaning | Status |
 |---|---|---|---|---|
@@ -83,3 +83,15 @@ Total strings: 71
 | web/js/i18n.js | `gift.err_verify` | ఈ చెల్లింపును నిర్ధారించలేకపోయాం, కాబట్టి అది అందినట్లు నమోదు కాలేదు. మీ ఖాతా నుండి డబ్బు పోయి ఉంటే, మీ పేమెంట్ ఐడీని కుటుంబానికి పంపండి. | We couldn't confirm this payment, so it isn't marked as received. If you were charged, send the family your payment ID. | needs native-speaker review |
 | web/js/i18n.js | `footer.contact` | సందేహాలు ఉంటే స్రవ్య కజిన్ హర్షకు +91 90000 00010 నంబరులో ఫోన్ చేయండి. | Questions? Call Sravya's cousin Harsha on +91 90000 00010. | needs native-speaker review |
 | web/js/i18n.js | `footer.note` | డెమో సైట్ కోసం కల్పిత జంట. పేర్లు, ప్రదేశాలు, నంబర్లు అన్నీ కల్పితం. | A made-up couple for a demo site. Names, places and numbers are fictional. | needs native-speaker review |
+| web/js/i18n.js | `nav.skip` | ఆహ్వానానికి వెళ్ళండి | Skip to the invitation | needs native-speaker review |
+| web/js/i18n.js | `open.button` | ఆహ్వానం తెరవండి | Open the invitation | needs native-speaker review |
+| web/js/i18n.js | `hero.illustration` | పెళ్లి మండపం కింద వధూవరుల చిత్రం | Illustration of the bride and groom under a wedding mandapam | needs native-speaker review |
+| web/js/i18n.js | `countdown.label` | వేడుకలకు ఇంకా మిగిలిన సమయం | Time until the celebrations | needs native-speaker review |
+| web/js/i18n.js | `countdown.days` | రోజులు | days | needs native-speaker review |
+| web/js/i18n.js | `countdown.hours` | గంటలు | hours | needs native-speaker review |
+| web/js/i18n.js | `countdown.minutes` | నిమిషాలు | minutes | needs native-speaker review |
+| web/js/i18n.js | `countdown.seconds` | సెకన్లు | seconds | needs native-speaker review |
+| web/js/i18n.js | `venue.calendar` | గూగుల్ క్యాలెండర్‌లో చేర్చండి | Add to Google Calendar | needs native-speaker review |
+| web/js/i18n.js | `rsvp.fewer` | ఒకరు తక్కువ | One person fewer | needs native-speaker review |
+| web/js/i18n.js | `rsvp.more` | ఒకరు ఎక్కువ | One person more | needs native-speaker review |
+| web/js/i18n.js | `gift.presets` | మొత్తం ఎంచుకోండి | Pick an amount | needs native-speaker review |
